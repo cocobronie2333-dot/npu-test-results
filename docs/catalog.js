@@ -1,6 +1,14 @@
 const reports = [
   {
     category: ["池化", "绿区", "A5"],
+    name: "池化-绿区-A5-129 · Kimi K3 性能波动分析",
+    model: "Ascend A5",
+    configuration: "四机 32 卡 · rank 24 · MemCache、GMM、HBM 与设备日志",
+    snapshot: "2026-12-19 19:46",
+    path: "reports/a5-129-rank24-kimi-k3-20261219.html"
+  },
+  {
+    category: ["池化", "绿区", "A5"],
     name: "池化-绿区-A5-126-127-128-129",
     model: "Ascend 950DT / 950PR",
     configuration: "四机 32 卡 · UB 互通、机内拓扑与 8 对并发 HCCL",
@@ -24,3 +32,4 @@ const reports = [
     path: "reports/a5-128-20261215.html"
   }
 ];
+
