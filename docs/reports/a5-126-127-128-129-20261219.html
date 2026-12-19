@@ -141,11 +141,13 @@ footer{padding:4px 6px}
 #innerMap svg g[data-fabric]:hover .arc,#innerMap svg g[data-fabric]:focus-visible .arc{stroke-width:1.3}
 @media(max-width:590px){#pick .cardstrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#pick .cardstrip span{font-size:12px}#modes{gap:4px}#modes button{padding:6px 7px}}
 #twins .sheet th,#twins .sheet td{padding:8px 4px}#twins .sheet{padding:12px}#rankCompare td{font-variant-numeric:tabular-nums}#numa details .sc{margin-top:10px}@media(max-width:1430px){#twins{grid-template-columns:1fr}}
+#hccs .hcTotal{background:#e2f6f3;color:#00665f;font-weight:750}
+#hccs .sc{margin-top:10px}#hccs p{line-height:1.75}#hccs .tools{flex-wrap:wrap}
 </style></head>
 <body><main id="top">
 <header>
-<nav><div><a href="../index.html">← 机器目录</a>　/　池化　/　绿区　/　A5</div><span>2026-12-19 · 17:10–20:54 北京时间</span></nav>
-<div class="line"><h1>池化-绿区-A5-126-127-128-129</h1><div class="pills"><a href="#net">跨机互通</a><a href="#numa">NUMA 与 D2H</a><a href="#inside">机内拓扑</a><a href="#uboe">UBoE 专测</a><a href="#pr">128 ↔ 129</a><a href="#parallel">126 ↔ 127</a><a href="#bench">机内带宽</a><a href="#portbox">端口矩阵</a></div></div>
+<nav><div><a href="../index.html">← 机器目录</a>　/　池化　/　绿区　/　A5</div><span>2026-12-19 · 17:10–21:16 北京时间</span></nav>
+<div class="line"><h1>池化-绿区-A5-126-127-128-129</h1><div class="pills"><a href="#net">跨机互通</a><a href="#numa">NUMA 与 D2H</a><a href="#inside">机内拓扑</a><a href="#hccs">HCCS 实测</a><a href="#uboe">UBoE 专测</a><a href="#pr">128 ↔ 129</a><a href="#parallel">126 ↔ 127</a><a href="#bench">机内带宽</a><a href="#portbox">端口矩阵</a></div></div>
 <p><strong class="ok">首次互通检查时，六组机器的同编号卡原生 UB 均双向可达。</strong> <a href="#uboe">仅 127 ↔ 128 的 0–4 卡完成 UBoE 双向测试。</a> 管理网 36/36 包收到回复。HCCL 双向同时收发合计　<a href="#parallel">126 ↔ 127 · 8 对 3000.61 GB/s</a>　<a href="#pr">128 ↔ 129 · 8 对 1202.10 GB/s</a>。</p>
 </header>
 <noscript>请启用 JavaScript 查看报告中的实测数据。</noscript>
@@ -177,8 +179,21 @@ footer{padding:4px 6px}
 <div class="line innerbar"><div class="tabs" id="cardTabs" aria-label="四机同步选择同编号卡"></div><small>四机各 28 对 Mesh 已测，129 并发 D2H 未测。点击中间的 UB 或 UBoE 查看互通矩阵。</small></div>
 <div id="innerMap" class="sc"></div>
 <div id="innerRead" aria-live="polite" class="readout"></div>
-<p class="note">峰值模式显示所选卡本端的单口 TX / RX，单位 GB/s。端口模式显示所选卡端口 ↔ 对端卡端口。四台机器均有 28 对机内峰值。128 的 0 卡机内峰值采自出现故障前，跨机 HCCL 已在复位后重测，129 的 0 卡为带告警复测。CPU 分支按实际亲和关系分组，HCCS 仅示意。上方显示原生 UB 初测和 HCCL 有效吞吐，HCCL 的实际传输路径未核实。下方显示 UBoE 互通状态。<a href="#uboe">查看 127 ↔ 128 和全部六组 UBoE 结果 ↓</a></p>
+<p class="note">峰值模式显示所选卡本端的单口 TX / RX，单位 GB/s。端口模式显示所选卡端口 ↔ 对端卡端口。四台机器均有 28 对机内峰值。128 的 0 卡机内峰值采自出现故障前，跨机 HCCL 已在复位后重测，129 的 0 卡为带告警复测。CPU 分支按实际亲和关系分组，HCCS 框显示每插槽 48 个读线程的双向并发有效读带宽，单位 GB/s。<a href="#hccs">查看 HCCS 分方向结果 ↓</a>上方显示原生 UB 初测和 HCCL 有效吞吐，HCCL 的实际传输路径未核实。下方显示 UBoE 互通状态。<a href="#uboe">查看 127 ↔ 128 和全部六组 UBoE 结果 ↓</a></p>
 </section>
+<section id="hccs">
+<div class="line top"><h2><span class="badge">HCCS</span>CPU 跨插槽有效读带宽</h2>
+<div class="tools"><small>GB/s · 三轮均值</small><button data-hcn="24">48 线程 / 插槽</button><button data-hcn="12">24 线程 / 插槽</button><button id="hcCSV">下载两档均值 CSV</button></div></div>
+<p class="note"><b>48 线程 / 插槽时，四机同时双向合计 77.65–78.15 GB/s。</b> 箭头表示数据从内存所在插槽流向读线程所在插槽。单向分别测量，双向合计使用同一并发窗口。N1、N3 为 NPU 亲和核所在的两个 NUMA 节点，单独测量时仅启用各插槽一半的读线程。</p>
+<div class="sc"><table id="hcMain"></table></div>
+<p class="note">双向合计最高和最低相差 0.50 GB/s。本轮只测主机，未重跑 D2H，无法据此确定 Rank 0、4 的数据是否跨插槽。表中为程序读到的有效字节数除以共同窗口时长，不代表单口物理峰值，未套用 NPU 的 56 GB/s 分母。</p>
+<details><summary>查看 PA 硬件计数器、129 端口状态和测试方法</summary>
+<p class="note">A、B 分别为 hisi_sicl2_pa1 和 hisi_sicl10_pa0 的 pa_rx_data_link0–3 事件总速率，单位为十亿次/秒。各方向升高的计数器随负载对换。TX 事件未给出可对称核对的读数，未用事件数换算线上字节。<a href="https://www.hikunpeng.com/document/detail/zh/kunpengdevps/profiler/profiler/KunpengDevKitCli_0251.html">鲲鹏 PA HCCS 监控说明</a></p>
+<div class="sc"><table id="hcPA"></table></div>
+<p class="note"><b>129 链路状态</b>　hikptool 显示 CPU 0 的 die2 端口 2、3 和 CPU 1 的 die2 端口 0、1 均为 HCCS-V3，x8，速率字段 50000 Mbps。测试前后均为 Link Up，CRC、重试、物理层重初始化计数均为零。126–128 未取得逐端口状态。129 的 NPU 严重告警与本次 CPU 测试分开记录。</p>
+<p class="note"><b>测量方法</b>　每台 4 个 NUMA 节点各分配 1.5 GiB。每节点 24 或 12 个读线程，各占独立物理核心。使用 mbind 绑定内存，测试前后通过 move_pages 查询全部测试页并核对节点。节点 0 与 2、1 与 3 跨插槽对应读取，另测 1 与 3。每轮约 420 ms，检查读数校验和，按实际共同窗口计算。时间为各主机测试开始时间，各机时钟有偏差。</p>
+</details></section>
+
 <section id="uboe">
 <div class="line top"><h2><span class="badge">01C</span>UBoE 互通与带宽</h2><div class="tools"><small>12 月 19 日 · 19:54–20:16　/　GB/s</small><button id="eoCsv">下载逐卡 CSV</button></div></div>
 <div class="eosum"><div><b>6 组机器对</b>每组 8 对同编号卡，双向检查</div><div><b>127 ↔ 128 · 5 对 IP 互通</b>5 对完成 UBoE 双向测试</div><div><b>8 对并发未测</b>六组均未达到 8/8 双向互通</div></div>
@@ -542,6 +557,18 @@ function link8(h,i,j){
  const t=read(i,j),r=read(j,i);
  return {ports:'1/'+p+' ↔ 1/'+q,full:h+' · NPU '+i+' (1/'+p+') ↔ NPU '+j+' (1/'+q+')',rate:t?f(t[4])+' / '+f(r[5]):'峰值未测'};
 }
+const hcStats=[["host","threadsPerNode","start","forward","reverse","bothForward","bothReverse","bothTotal","n1to3","n3to1","n13Both","paIdleA","paIdleB","paForwardA","paForwardB","paReverseA","paReverseB","paBothA","paBothB"],["126","24","21:10:02","52.194","54.657","38.680","38.968","77.648","54.855","55.546","76.346","0.052","0.021","3.158","0.027","0.077","3.192","2.485","2.460"],["127","24","21:11:00","55.566","57.934","38.599","39.549","78.148","55.883","57.642","76.525","0.066","0.024","3.448","0.053","0.090","3.454","2.491","2.516"],["128","24","21:11:13","52.415","57.246","38.738","39.356","78.094","55.859","57.676","76.989","0.051","0.033","3.205","0.051","0.088","3.414","2.495","2.508"],["129","24","21:11:11","50.979","54.392","39.134","39.013","78.147","53.455","54.850","75.715","0.024","0.017","2.997","0.033","0.046","3.162","2.475","2.463"],["126","12","21:11:07","51.602","52.773","37.106","37.810","74.916","54.466","54.643","75.386","0.065","0.026","3.137","0.033","0.076","3.070","2.394","2.392"],["127","12","21:12:06","51.827","55.304","37.099","37.647","74.746","54.601","55.218","74.473","0.071","0.025","3.222","0.038","0.094","3.250","2.402","2.392"],["128","12","21:12:19","50.929","55.168","37.691","37.787","75.478","54.493","55.721","75.740","0.052","0.033","3.094","0.048","0.080","3.263","2.430","2.405"],["129","12","21:12:17","49.445","53.272","37.448","37.219","74.668","52.466","54.473","75.679","0.041","0.025","2.878","0.030","0.045","3.107","2.378","2.353"]];
+function hcRender(n){
+ const list=hcStats.slice(1).filter(r=>+r[1]===n);
+ const td=(t,cls='')=>'<td class="'+cls+'">'+t+'</td>';
+ const names=['机器','本机时间','单向 0 → 1','单向 1 → 0','并发 0 → 1','并发 1 → 0','双向合计','N1 → N3','N3 → N1','N1 ⇄ N3 合计'];
+ $('hcMain').innerHTML=head(names)+'<tbody>'+list.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(2,11).map((v,i)=>td(v,i===5?'hcTotal':'')).join('')+'</tr>').join('')+'</tbody>';
+ $('hcPA').innerHTML=head(['机器','空闲 A / B','0 → 1 时 A / B','1 → 0 时 A / B','同时双向 A / B'])+'<tbody>'+list.map(r=>'<tr><th>'+r[0]+'</th>'+[11,13,15,17].map(i=>td(r[i]+' / '+r[i+1])).join('')+'</tr>').join('')+'</tbody>';
+ for(const b of document.querySelectorAll('[data-hcn]')) b.setAttribute('aria-pressed',+b.dataset.hcn===n);
+}
+document.querySelectorAll('[data-hcn]').forEach(b=>b.onclick=()=>hcRender(+b.dataset.hcn));
+$('hcCSV').onclick=()=>csv('HCCS-126-129-20261219',hcStats);
+hcRender(24);
 function machine8(h){
  const X=x=>h%2?1920-x:x;
  const p=coords.map(([x,y])=>[X(x),y]),[cx,cy]=p[focus8];
@@ -560,7 +587,10 @@ function machine8(h){
    if(low(i))s+=rect(x,bus+sgn*([1,2,5,6].includes(i)?14:34),92,24,red,red)+label(x,bus+sgn*([1,2,5,6].includes(i)?14:34)+5,'D2H '+f(bw[i]),14,'#fff',700)
   }
  }
- s+=line('M'+cpu+' 179V287','#4d859a',2,'5 5')+rect(cpu,233,113,49,'#e9f5fa','#a1cad8')+label(cpu,228,'HCCS',15,ink,650)+label(cpu,248,'示意 · 未测',14);
+ const hc=hcStats.find(row=>+row[0]===h&&+row[1]===24);
+ s+='<g><title>HCCS · CPU 0 → 1 单向 '+hc[3]+' GB/s · CPU 1 → 0 单向 '+hc[4]+' GB/s · 同时双向 '+hc[7]+' GB/s</title>'+
+ line('M'+cpu+' 179V287','#247f8a',2.4)+rect(cpu,233,132,70,'#e2f6f3','#70bdb5')+
+ label(cpu,218,'HCCS · 双向',14,ink,650)+label(cpu,240,hc[7]+' GB/s',16,'#00655e',750)+label(cpu,258,'跨插槽有效读',13,ink)+'</g>';
  for(const [a,u,b,v] of [...E[h]].sort((q,r)=>Number([r[0],r[2]].includes(focus8))-Number([q[0],q[2]].includes(focus8)))){
   const on=a===focus8||b===focus8,i=b===focus8?b:a,j=b===focus8?a:b,L=link8(h,i,j);
   const d='M'+p[a].join(' ')+' L'+p[b].join(' ');
