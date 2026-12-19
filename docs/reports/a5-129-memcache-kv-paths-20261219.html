@@ -81,6 +81,29 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 #kv-transfer .bar button:focus-visible{outline:3px solid #c67b19}
 #kv-transfer #kv-ports{color:#174d86;font-size:13px}
 #kv-transfer .routes{display:flex;gap:6px;flex-wrap:wrap}
+#kv-transfer .deployment{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#kv-deploy{display:flex;padding:4px;gap:4px;background:#eaf0f7;border-radius:9px}
+#kv-deploy button{padding:6px 15px;font-weight:700;letter-spacing:.02em;border:0;background:transparent;color:#415875}
+#kv-deploy button[aria-pressed=true]{color:white;background:#224fae;box-shadow:0 1px 4px #1737582b}
+#kv-transfer[data-deploy=standalone] #kv-deploy button[aria-pressed=true],#kv-transfer[data-deploy=standalone] .routes button[aria-pressed=true]{background:#066c64}
+#kv-transfer[data-deploy=standalone] .flow{background:#ebf8f5;border-color:#bddfd9;color:#095b56}
+#kv-transfer[data-deploy=standalone] .routes button[aria-pressed=true]{border-color:#066c64}
+#kv-deploy-note{font-size:13px;font-weight:600}
+#kv-transfer .deployment label{margin-left:auto;font-size:13px}
+#kv-transfer .deployment select{margin-left:6px}
+#kv-transfer .switch[hidden],#kv-transfer .deployment label[hidden]{display:none}
+#kv-transfer .flow{display:grid;gap:3px}
+#kv-transfer{scroll-margin-top:10px}
+#kv-transfer .flow small{min-height:21px}
+#kv-transfer .deployment{min-height:43px}
+#kv-transfer .flow small{color:#405a72;line-height:1.6}
+#kv-transfer .flow b{line-height:1.5}
+#kv-transfer .compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;font-size:13px}
+#kv-transfer .compare div{padding:7px 11px;background:#f4f7fb;border-radius:6px;color:#48637b;border-left:3px solid #d4dfeb}
+#kv-transfer .compare b{display:block;letter-spacing:.02em}
+#kv-transfer[data-deploy=in_process] #kv-a{background:#eef4ff;border-color:#285cbd;color:#154896}
+#kv-transfer[data-deploy=standalone] #kv-b{background:#e9f7f3;border-color:#08796c;color:#075e56}
+@media(max-width:800px){#kv-transfer .deployment{gap:6px}#kv-transfer .deployment label{margin-left:0}#kv-transfer #kv-deploy{width:100%;box-sizing:border-box}#kv-transfer #kv-deploy button{flex:1;padding:7px 2px;font-size:12px}#kv-transfer .compare{grid-template-columns:1fr;gap:5px}}
 #kv-transfer #kv-index{font-size:13px}
 #kv-guide .proof{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 #kv-guide .proof div{background:#eef6f8;border-radius:8px;padding:12px 16px}
@@ -155,8 +178,13 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 </div>
 </details>
 </article>
-<article id="hardware"><div class="intro"><div class="cap">02　/　四机拓扑 · IN_PROCESS</div><h2>从主机 DRAM 跟到消费卡 HBM</h2>
-<p>选择机组、消费卡和来源，观察橙色 KV 片段的流向。默认循环演示三种路径。点击连线查看端口，勾选 HCCS 可对照跨插槽情况。</p></div><div id="kv-transfer" class="demo">
+<article id="hardware"><div class="intro"><div class="cap">02　/　四机拓扑 · IN_PROCESS 与 STANDALONE</div><h2>从主机 DRAM 跟到消费卡 HBM</h2>
+<p>默认循环播放三种场景。选中 <b>② 同机其他 rank</b>，再切换部署方式，观察原来的 Mesh 路段如何变化。Standalone 下还可选“按插槽演示”，对比同插槽、跨插槽和跨机回载。</p></div><div id="kv-transfer" class="demo">
+<div class="deployment">
+<div id="kv-deploy" role="group" aria-label="切换部署方式"><button type="button" aria-pressed="true">IN_PROCESS</button><button type="button" aria-pressed="false">STANDALONE</button></div>
+<span id="kv-deploy-note"></span>
+<label hidden>演示视角<select id="kv-view"><option value="origin">按原 KV 来源对照</option><option value="socket">按插槽演示</option></select></label>
+</div>
 <div class="bar toproute"><div class="routes" role="group" aria-label="回载场景">
 <button type="button" aria-pressed="true">三种循环</button>
 <button type="button">① 本 rank</button><button type="button">② 同机其他 rank</button><button type="button">③ 跨机</button></div>
@@ -169,11 +197,20 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 <div id="kv-base"></div>
 <div class="legend-line"><b>● 橙色圆点沿 KV 回载方向移动</b>　源框标出主机 DRAM，终点为消费卡 HBM。中间连线按拓扑示意，动画时长不代表实测时延。</div>
 <p id="kv-stat"></p>
-<div class="note">R1 B4 验证期按读取进程与 GVA 窗口统计。选定路径只展示一个 owner，分类合计包含该类别下全部 owner。图中的 3000.61 和 1202.10 GB/s 为 8 对 HCCL 同时收发合计，不能替代 KV 回载带宽。</div>
+<div class="compare"><div id="kv-a"><b>IN_PROCESS · 验证日志</b><span></span></div><div id="kv-b"><b>STANDALONE · 源码推演</b><span></span></div></div>
+<div class="note">字节量来自 R1 B4 的 IN_PROCESS 验证日志。Standalone 对照假设每段 KV 所在机器不变、每机一个 Provider 且本机共享映射成功，未实测其流量和时延。图中的 3000.61 和 1202.10 GB/s 为 8 对 HCCL 同时收发合计，不能替代 KV 回载带宽。</div>
 </div>
-<div class="proof"><div><b>已确认 · 源、目的和传输协议</b>两轮配置中的外池 HBM 容量为 0。凌晨 B4 与下午 R1 B1、B4 均核对到 32 个 HOST 窗口。R1 四机的 32 个 worker 初始化日志均记录 device_urma 选择 UBC_CTP。动画展示 READ 返回的 KV 数据方向。</div>
+<div class="proof"><div><b>IN_PROCESS 已确认 · 源、目的和传输协议</b>两轮配置中的外池 HBM 容量为 0。凌晨 B4 与下午 R1 B1、B4 均核对到 32 个 HOST 窗口。R1 四机的 32 个 worker 初始化日志均记录 device_urma 选择 UBC_CTP。动画展示 READ 返回的 KV 数据方向。</div>
 <div><b>示意 · CPU 插槽和物理路由</b>原图蓝线是 CPU 亲和关系。默认按亲和插槽画 DRAM。勾选跨插槽后，演示从另一侧 DRAM 经 HCCS 取数的假设。128、129 的映射记录没有给出逐页 NUMA 归属，HCCS 标记为未测，Mesh 和出框 UB 也缺少逐次传输的端口轨迹。</div></div>
 <p>图中按原巡检图的 NPU 0 视角起播，选择其他卡会切换目标。经过来源 NPU 的图标只表示相应通信端点。源码中的已注册 READ 描述符直接指定远端源地址和本地目的地址，没有要求先把 KV 完整写入来源卡 HBM。ETH 成员口保留作拓扑参照。</p>
+<details id="kv-uboe"><summary>跨机 UB 不通或降宽时，会自动切换到 UBoE 吗？</summary>
+<p><b>本次核对的 MemFabric device_urma 实现没有这条自动切换逻辑。</b> R1 中 129 号机 NPU 0 的初始化记录为 <code>mainboardId=39</code>、<code>selected protocol=UBC_CTP</code>。板型支持 UBoE 只表示可以选用该协议。ETH 成员口亮起或原生 UB 端口降宽，都不能证明 KV 流量已经改走 UBoE。</p>
+<p>在支持的板型上，通信双方需在初始化前显式配置 <code>MF_DEVICE_URMA_ENABLE_UBOE=1</code>，并具备可用的 UBoE 地址和网络条件。此时跨机 device_urma 优先选择 UBoE。若两端选用不同协议，Standalone 的候选卡检查会拒绝该组合。重新准备通道、换一张同协议的可达卡和切换协议是不同操作。</p>
+<p class="note">核对 <code>device_urma_transport_manager.cpp:91、327–366、523、900–911</code>。Standalone 本机 Local URMA 单独指定 UBC_CTP，见 <code>hybm_local_copy_urma_engine.cpp:131</code>。此结论限于当前版本的 MemFabric 协议选择，无法据此判断其他通信库或交换网络内部的路由。</p></details>
+<details><summary>Standalone 的两种本机来源为什么会走同一条线？跨机又怎样选卡？</summary>
+<p>按原 KV 来源对照时，①、②沿用融合部署的归属标签。独立部署下，两个来源都由本机 Provider 提供 DRAM，Proxy 先建立共享映射，回载时目标卡可以直接读本机内存。映射不额外复制一份 KV。切到“按插槽演示”，可分别观察同插槽、本机跨插槽与跨机三条路线。插槽只用于示意，无法从原 rank 推出页所在的插槽。</p>
+<p>跨机时，远端 Provider 向候选设备注册同一块主机内存，建链时在可连接的卡中优先选择与请求方物理 ID 匹配的卡。没有匹配时，按请求方通信 rank 对候选卡数取余选卡。图中用物理 ID 一致且同号卡可达的例子，实际端口与转发路径需另行采集。</p>
+<p class="note">MemFabric 源码可对照 <code>hybm_copy_group_classifier.cpp:55</code>、<code>hybm_entity_default.cpp:2257</code>、<code>urma_provider_device.cpp:57</code>、<code>urma_provider_control_server.cpp:185–234</code> 和 <code>urma_proxy_transport_manager.cpp:483</code>。</p></details>
 </article>
 <article id="mapping"><div class="cap">03　/　129 号机 · R1 B4</div><h2>同在一台机器，为什么还要通过通信端点？</h2>
 <p>以模型 rank 24 读取 rank 27 的 KV 为例。两个 worker 分属不同进程。同一台服务器的物理 DRAM 可以容纳两个进程的内存，但一个进程的虚拟地址不能直接拿给另一个进程做普通 H2D。</p>
@@ -194,6 +231,7 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 <p>以同一台机器的 256 GiB 为例。融合部署由 8 个推理进程各贡献 32 GiB。独立部署由每机一个 Provider 持有共享池，每张卡的 Proxy 映射这一份物理内存。各个进程仍有自己的虚拟地址空间。</p>
 <div class="btns" id="modes" role="group" aria-label="对比部署方式"><button aria-pressed="true">IN_PROCESS · 本次实测</button><button aria-pressed="false">STANDALONE · 布局假设</button></div>
 <div id="modePath" aria-live="polite"><div id="pathcaption"></div><div class="flowstrip" id="softpath"></div><div id="dist"><i></i><i></i></div><div class="row" id="traffic"></div><p id="assumption" class="note"></p></div>
+<button type="button" id="show-local">在拓扑图上查看 rank 24 的同机回载 ↑</button>
 <div class="dual"><div><h3>共享映射何时生效</h3>
 <p>A5 上使用 <code>standalone + device_urma</code> 时，本地源码会补充 HOST_SHM。Proxy 映射同机 Provider 的共享区，建立有效 hostVa 并执行 HalHostRegister。命中 LOCAL_PROVIDER_SHM 的地址按当前 rank 分组，数据仍归 Provider 所有。</p></div>
 <div><h3>同机 H2D 也能用 URMA</h3>
@@ -265,7 +303,9 @@ function mode(n){
  q('#traffic').innerHTML=n?'<b>本机共享映射 26.94%</b><span>跨机 73.06%</span>':'<b>本 rank 3.84%</b><span>其他 rank 96.16%（含同机）</span>';
  q('#assumption').textContent=n?'保持原来每段 KV 所在机器不变，假设本机 Provider 全部映射成功。实际重新建池后比例可能改变。':'按 R1 B4 的 GVA 归属分类。同机其他 rank 也计入 peer 访问。';
 }
-modes.forEach((b,i)=>b.onclick=()=>mode(i));mode(0);
+modes.forEach((b,i)=>b.onclick=()=>document.dispatchEvent(new CustomEvent('kv-set-deployment',{detail:i})));
+document.addEventListener('kv-deployment',e=>mode(e.detail));mode(0);
+q('#show-local').onclick=()=>document.dispatchEvent(new Event('kv-compare-local'));
 const data=[[24,4,10236,7806,7584,16,35,48,0,0,10737635328,143556],[24,8,5772,4782,4554,30,60,108,162,788201472,10737635328,143556],[24,16,3348,2592,2382,60,108,264,1122,7031291904,10737635328,143556],[24,32,2052,1308,1098,108,276,444,906,10019930112,10737635328,143556],[24,0,1380,666,456,168,588,624,414,10436345856,10737635328,143556],[25,4,10236,7829,7584,16,35,48,0,0,10757842944,143602],[25,8,5772,4805,4554,30,60,108,162,788201472,10757842944,143602],[25,16,3348,2615,2382,60,108,264,1122,7031291904,10757842944,143602],[25,32,2052,1331,1098,108,276,444,906,10019930112,10757842944,143602],[25,0,1380,689,456,156,588,624,414,10436345856,10757842944,143602],[26,4,10236,7833,7584,16,35,48,0,0,10761357312,143610],[26,8,5772,4809,4554,30,60,108,162,788201472,10761357312,143610],[26,16,3348,2619,2382,60,108,264,1122,7031291904,10761357312,143610],[26,32,2052,1335,1098,108,276,444,906,10019930112,10761357312,143610],[26,0,1380,693,456,156,588,624,414,10436345856,10761357312,143610],[27,4,10236,7833,7584,16,35,48,0,0,10761357312,143610],[27,8,5772,4809,4554,30,60,108,162,788201472,10761357312,143610],[27,16,3348,2619,2382,60,108,264,1122,7031291904,10761357312,143610],[27,32,2052,1335,1098,108,276,444,906,10019930112,10761357312,143610],[27,0,1380,693,456,156,588,624,414,10436345856,10761357312,143610],[28,4,10236,7865,7584,16,35,48,0,0,10789472256,143674],[28,8,5772,4841,4554,30,60,108,162,788201472,10789472256,143674],[28,16,3348,2651,2382,60,108,264,1122,7031291904,10789472256,143674],[28,32,2052,1367,1098,108,276,444,906,10019930112,10789472256,143674],[28,0,1380,725,456,132,576,624,414,10436345856,10789472256,143674],[29,4,10236,7838,7584,16,35,48,0,0,10765750272,143620],[29,8,5772,4814,4554,30,60,108,162,788201472,10765750272,143620],[29,16,3348,2624,2382,60,108,264,1122,7031291904,10765750272,143620],[29,32,2052,1340,1098,108,276,444,906,10019930112,10765750272,143620],[29,0,1380,698,456,144,588,624,414,10436345856,10765750272,143620],[30,4,10236,7833,7584,16,35,48,0,0,10761357312,143610],[30,8,5772,4809,4554,30,60,108,162,788201472,10761357312,143610],[30,16,3348,2619,2382,60,108,264,1122,7031291904,10761357312,143610],[30,32,2052,1335,1098,108,276,444,906,10019930112,10761357312,143610],[30,0,1380,693,456,156,588,624,414,10436345856,10761357312,143610],[31,4,10236,7808,7584,16,35,48,0,0,10739392512,143560],[31,8,5772,4784,4554,30,60,108,162,788201472,10739392512,143560],[31,16,3348,2594,2382,60,108,264,1122,7031291904,10739392512,143560],[31,32,2052,1310,1098,108,276,444,906,10019930112,10739392512,143560],[31,0,1380,668,456,168,588,624,414,10436345856,10739392512,143560]],ranks=[...new Set(data.map(x=>x[0]))],pick=q('#rank'),fmt=x=>x.toLocaleString('en-US'),share=r=>(100*r[9]/r[10]).toFixed(2)+'%',label=x=>x?x+' MiB':'不切片';
 let size=8;
 ranks.forEach(k=>pick.add(new Option('rank '+k,k)));
@@ -399,7 +439,23 @@ const proof=[[8,1417089024,1210060800,987144192,40250621952,7934201856],[9,10561
 const root=$('transfer'),buttons=Array.from(root.querySelectorAll('.routes button'));
 const NS='http://www.w3.org/2000/svg';
 let left=128,mode=0,auto=true,playing=true,idx=0,visible=false,last=0,frame=0,elapsed=0,svg;
-const colors=['#167972','#007c6a','#753db1'],names=['① 本 rank','② 同机其他 rank','③ 跨机'];
+const deploymentButtons=Array.from($('deploy').querySelectorAll('button'));
+const names=['① 本 rank','② 同机其他 rank','③ 跨机'];
+const origins=['① 原属本 rank','② 原属同机其他 rank','③ 跨机 Provider'];
+const sockets=['① 本机同插槽','② 本机跨插槽','③ 跨机 Provider'];
+let standalone=false;
+function deploy(n){
+ standalone=Boolean(n);
+ root.dataset.deploy=standalone?'standalone':'in_process';
+ deploymentButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(standalone))));
+ $('view').parentElement.hidden=!standalone;
+ $('deploy-note').textContent=standalone?'源码推演 · 每机一个 Provider，共享 DRAM':'R1 B4 · 每个 worker 贡献 32 GiB DRAM';
+}
+const params=new URLSearchParams(location.search);
+if(params.get('view')==='socket')$('view').value='socket';
+if(params.get('scene')==='peer'){mode=1;auto=false}
+deploy(params.get('deploy')==='standalone');
+document.dispatchEvent(new CustomEvent('kv-deployment',{detail:Number(standalone)}));
 function base(){
  svg=drawBase();
  // Preserve SVG presentation attributes even when the host report styles chart labels.
@@ -416,19 +472,36 @@ function base(){
 }
 let track,beads,dist,rings,duration;
 function scene(){
- const far=mode===2,same=mode===1,other=$('hccs').checked;
- const receiver=left+1,owner=far?left:receiver,port=same?focus8^3:focus8;
+ const far=mode===2,same=mode===1,bySocket=standalone&&$('view').value==='socket';
+ const other=bySocket&&!far?same:$('hccs').checked;
+ $('hccs').parentElement.hidden=bySocket&&!far;
+ const labels=standalone?(bySocket?sockets:origins):names;
+ labels.forEach((name,i)=>buttons[i+1].textContent=name);
+ const receiver=left+1,owner=far?left:receiver,mesh=same&&!standalone;
+ const port=mesh?focus8^3:focus8;
  const srcX=x=>far?x:1920-x,slot=port<4?1:0,sourceSlot=other?1-slot:slot;
  const dy=left===128?450:0,cpu=srcX(76),sy=sourceSlot?151:315,y=slot?151:315,bus=slot?44:422;
  const [px,py]=coords[port],[tx,ty]=coords[focus8],dest=1920-tx;
  const sx=srcX(px),c=other?'经 HCCS → CPU '+slot+' 侧 → ':'';
- const text=owner+' · CPU '+sourceSlot+' DRAM → '+c+(far?left+' · NPU '+port+' 端点 → 出框 UB → ':same?'NPU '+port+' 端点 → 机内 Mesh → ':'')+receiver+' · NPU '+focus8+' HBM';
- $('path').textContent=names[mode]+'　'+text;
- $('explain').textContent=(mode===0?'本地 H2D · MemcpyAsync':mode===1?'同机跨 rank · device_urma READ，图中按 Mesh 直连示意':'跨机远端 · device_urma READ，图中按同号卡的 UB 链路示意')+'。'+(other?'跨插槽为假设，HCCS 流量未测。':'DRAM 插槽按 CPU 亲和关系示意。');
  const [rank,a,b,d,total,intra]=proof[(left===128?8:0)+focus8],selected=[a,b,d][mode],sum=[a,intra,total-intra-a][mode];
- const gb=n=>(n/1e9).toFixed(3)+' GB';
- const from=rank+(port-focus8)-(far?8:0);
- $('stat').innerHTML='读取方为模型 rank <b>'+rank+'</b>，从 rank '+from+' 所属 DRAM 窗口读取 <b title="'+selected.toLocaleString('en-US')+' B">'+gb(selected)+'</b>。'+['本 rank','同机其他 rank','跨机'][mode]+' 合计 <b>'+gb(sum)+'</b>，占该读取方总量 '+gb(total)+' 的 <b>'+(sum/total*100).toFixed(2)+'%</b>。';
+ const gb=n=>(n/1e9).toFixed(3)+' GB',pct=n=>(100*n/total).toFixed(2)+'%';
+ const oldPort=same?focus8^3:focus8,from=rank+(oldPort-focus8)-(far?8:0);
+ const origin=standalone?(far?'远端 Provider':'本机 Provider'):'rank '+from;
+ const text=owner+' · '+origin+' · CPU '+sourceSlot+' DRAM → '+c+
+  (far?left+' · NPU '+port+' 端点 → 出框 UB → ':mesh?'NPU '+port+' 端点 → 机内 Mesh → ':'')+
+  receiver+' · NPU '+focus8+' HBM';
+ $('path').textContent=labels[mode]+'　'+text;
+ const inProcess=['本地 H2D · MemcpyAsync','同机跨 rank · device_urma READ，按 Mesh 直连示意','跨机 device_urma READ，按同号卡的 UB 链路示意'];
+ const localNote=bySocket?(other?'共享页在另一插槽，示意经 HCCS 到目标卡一侧。':'共享页在消费卡亲和插槽。'):(same?'原 rank '+from+' 的数据改由本机共享池提供，无需用 NPU '+oldPort+' 作为 peer。':'原来属于消费进程的数据也归本机共享池。');
+ const tip=far?'Proxy 向远端 Provider 发起 device_urma READ，按可达且物理 ID 匹配的端点示意。':localNote+'Proxy 映射 HOST_SHM 后，可走 Local URMA 或 ACL H2D。';
+ $('explain').textContent=(standalone?tip:inProcess[mode]+'。')+(other?'HCCS 未实测。':bySocket&&!far?'插槽为假设。':'DRAM 插槽按 CPU 亲和关系示意。');
+ const stats='读取方为模型 rank <b>'+rank+'</b>，从 rank '+from+' 所属 DRAM 窗口读取 <b title="'+selected.toLocaleString('en-US')+' B">'+gb(selected)+'</b>。'+['本 rank','同机其他 rank','跨机'][mode]+' 合计 <b>'+gb(sum)+'</b>，占该读取方总量 '+gb(total)+' 的 <b>'+pct(sum)+'</b>。';
+ const local=a+intra;
+ $('stat').innerHTML=!standalone?stats:'<b>按原放置推演</b>　rank '+rank+' 的 '+gb(total)+' 中，本机共享池可覆盖 <b>'+gb(local)+'（'+pct(local)+'）</b>，跨机仍有 <b>'+gb(total-local)+'（'+pct(total-local)+'）</b>。'+(bySocket&&!far?'缺少逐页 NUMA 记录，无法拆出同插槽和跨插槽各自的量。':'当前场景对应原分类的 '+gb(sum)+'。');
+ const hop=other?'经 HCCS → ':'';
+ $('a').querySelector('span').textContent=bySocket&&!far?'KV 位于本 rank 或同机其他 rank，会分别走本地 H2D 或 peer READ。':('rank '+from+' DRAM → '+hop+(far?'NPU '+focus8+' → UB → ':same?'NPU '+oldPort+' → Mesh → ':'')+'NPU '+focus8+' HBM');
+ $('b').querySelector('span').textContent=(far?'远端 Provider → '+hop+'NPU '+focus8+' → UB → ':'本机 Provider → '+hop+'本地 H2D → ')+'NPU '+focus8+' HBM';
+
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===(auto?0:mode+1)));b.style.boxShadow=i===mode+1?'inset 0 -3px 0 #f49930':''});
  const overlay=$('overlay');
  const start=other?'M'+cpu+' '+sy+' V'+y:'M'+cpu+' '+y;
@@ -436,25 +509,26 @@ function scene(){
  const ubStem=x=>slot?[[x(px+51),py],[x(px+51),54]]:[[x(px),py-15],[x([275,407,407,670,670,407,407,275][port]),py-15],[x([275,407,407,670,670,407,407,275][port]),54]];
  const exit=x=>[...ubStem(x),[x(677),54],[x(677),154],[x(765),154]];
  const cross=[...exit(x=>x),[840,154],[845,140],[1075,140],[1080,154],...exit(x=>1920-x).reverse(),[dest,ty]];
- const path=host+(far?' L'+cross.map(p=>p.join(' ')).join(' L'):same?' L'+dest+' '+ty:'');
- const route=far?'#773dbc':same?'#008679':'#2261c9';
+ const path=host+(far?' L'+cross.map(p=>p.join(' ')).join(' L'):mesh?' L'+dest+' '+ty:'');
+ const route=far?'#773dbc':mesh?'#008679':standalone?'#05796e':'#2261c9';
  const cut=Array.from(svg.querySelectorAll(':scope > g:not(#kv-overlay) .tpbox')).filter(r=>r.closest('g[transform]')?.getAttribute('transform')==='translate(0 '+dy+')'&&Number(r.getAttribute('width'))<200).map(r=>'<rect x="'+r.getAttribute('x')+'" y="'+r.getAttribute('y')+'" width="'+r.getAttribute('width')+'" height="'+r.getAttribute('height')+'" rx="7" fill="black"/>').join('');
  const ring=(x,y,w,h,col)=>'<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+col+'" stroke-width="4" rx="11"/>';
- const chipTag=(x,y,t,col)=>'<rect x="'+(x-42)+'" y="'+(y-13)+'" rx="5" width="84" height="26" fill="'+col+'"/><text text-anchor="middle" style="fill:white;font:bold 16px Segoe UI,sans-serif" x="'+x+'" y="'+(y+6)+'">'+t+'</text>';
+ const chipTag=(x,y,t,col,w=84)=>'<rect x="'+(x-w/2)+'" y="'+(y-13)+'" rx="5" width="'+w+'" height="26" fill="'+col+'"/><text text-anchor="middle" style="fill:white;font:bold 16px Segoe UI,Microsoft YaHei,sans-serif" x="'+x+'" y="'+(y+6)+'">'+t+'</text>';
  const signal='#bd530b';
- let highlights=ring(cpu,sy,144,62,signal)+chipTag(cpu,sy+(sy===151?-48:48),'DRAM',signal)+ring(dest,ty,124,76,'#098074')+chipTag(dest,ty+(slot?54:-54),'HBM','#087767');
+ const pool=standalone?'Provider DRAM':'rank '+from+' DRAM';
+ let highlights=ring(cpu,sy,144,62,signal)+chipTag(cpu,sy+(sy===151?-48:48),pool,signal,142)+ring(dest,ty,124,76,'#098074')+chipTag(dest,ty+(slot?54:-54),'HBM','#087767');
  if(other)highlights+=ring(cpu,233,119,55,signal)+ring(cpu,y,144,62,signal);
- if(far||same)highlights+=ring(sx,py,124,76,route);
+ if(far||mesh)highlights+=ring(sx,py,124,76,route);
  if(far)highlights+=ring(765,154,154,100,route)+ring(1155,154,154,100,route);
  overlay.setAttribute('transform','translate(0 '+dy+')');
- overlay.innerHTML='<defs><mask id="kv-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="450"><rect width="1920" height="450" fill="white"/>'+cut+'</mask></defs><g mask="url(#kv-cut)"><path d="'+path+'" stroke="white" stroke-width="10" fill="none"/><path id="kv-track" d="'+path+'" stroke="'+route+'" stroke-linejoin="round" stroke-width="5" fill="none"/><path d="'+host+'" fill="none" stroke="#2259af" stroke-width="5"/><g id="kv-flux"></g></g>'+highlights;
+ overlay.innerHTML='<defs><mask id="kv-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="450"><rect width="1920" height="450" fill="white"/>'+cut+'</mask></defs><g mask="url(#kv-cut)"><path d="'+path+'" stroke="white" stroke-width="10" fill="none"/><path id="kv-track" d="'+path+'" stroke="'+route+'" stroke-linejoin="round" stroke-width="5" fill="none"/><path d="'+host+'" fill="none" stroke="'+(standalone&&!far?'#05796e':'#2259af')+'" stroke-width="5"/><g id="kv-flux"></g></g>'+highlights;
  track=$('track');dist=track.getTotalLength();
  const n=Math.max(5,Math.ceil(dist/74));
  $('flux').innerHTML='<g><circle r="10" fill="white"/><circle r="8" fill="#ffac22" stroke="#933f05" stroke-width="2"/></g>'.repeat(n);
  beads=Array.from($('flux').children);
  rings=Array.from(overlay.querySelectorAll(':scope > rect[stroke]'));
  duration=mode===2?9000:6500;elapsed=0;last=0;
- svg.setAttribute('aria-label','四机双路 CPU 与机内 Mesh 拓扑。'+text+'，路径示意');
+ svg.setAttribute('aria-label',root.dataset.deploy+' · '+labels[mode]+' · '+text+'，路径示意');
  paint();
 }
 function paint(){
@@ -478,6 +552,20 @@ function run(){
  if(visible&&playing&&!document.hidden)frame=requestAnimationFrame(tick);
 }
 function refresh(){base();scene();run()}
+function switchDeployment(n){
+ if(standalone&&!n&&$('view').value==='socket'&&mode!==2)$('hccs').checked=mode===1;
+ deploy(n);scene();run();
+ document.dispatchEvent(new CustomEvent('kv-deployment',{detail:n}));
+}
+deploymentButtons.forEach((b,i)=>b.onclick=()=>switchDeployment(i));
+$('view').onchange=()=>{scene();run()};
+document.addEventListener('kv-set-deployment',e=>switchDeployment(e.detail));
+document.addEventListener('kv-compare-local',()=>{
+ left=128;focus8=0;mode=1;auto=false;playing=true;
+ $('pair').value='128';$('hccs').checked=false;$('view').value='origin';refresh();
+ if(root.classList.contains('full'))$('base').scrollLeft=$('base').scrollWidth;
+ root.scrollIntoView({block:'start'});
+});
 buttons.forEach((b,i)=>b.onclick=()=>{auto=i===0;mode=auto?0:i-1;playing=true;scene();run()});
 $('pair').onchange=e=>{left=+e.target.value;scene();run()};
 $('hccs').onchange=()=>{scene();run()};
@@ -495,7 +583,7 @@ $('base').onclick=pick;$('base').onkeydown=e=>{if(['Enter',' '].includes(e.key))
 $('export').onclick=()=>{
  const copy=svg.cloneNode(true);copy.setAttribute('width',1920);copy.setAttribute('height',958);
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
- const a=document.createElement('a');a.href=url;a.download='KV-'+left+'-NPU'+focus8+'-case'+(mode+1)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+ const a=document.createElement('a');a.href=url;a.download='KV-'+root.dataset.deploy+'-'+(standalone?$('view').value+'-':'')+left+'-NPU'+focus8+'-case'+(mode+1)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 };
 document.addEventListener('visibilitychange',run);
 refresh();
