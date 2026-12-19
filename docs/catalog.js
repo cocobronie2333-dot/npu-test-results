@@ -3,8 +3,8 @@ const reports = [
     category: ["池化", "绿区", "A5"],
     name: "池化-绿区-A5-129 · MemCache KV 回载专题",
     model: "Ascend 950PR / 950DT",
-    configuration: "IN_PROCESS 与 Standalone 动画对比 · 共享 DRAM、UB 与 UBoE、Local URMA 切片模拟",
-    snapshot: "2026-12-19 21:10",
+    configuration: "IN_PROCESS 与 Standalone 回载动画 · 原生 UB / UBoE 路径切换、共享 DRAM 与切片模拟",
+    snapshot: "2026-12-19 21:20",
     path: "reports/a5-129-memcache-kv-paths-20261219.html"
   },
   {
