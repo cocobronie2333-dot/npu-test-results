@@ -257,6 +257,7 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
 .b-wide{display:none}.b-small{display:block}
 .b-mrow{grid-template-columns:repeat(5,1fr);min-height:30px}
 .b-compact{grid-template-columns:1.6fr 1.2fr .84fr 1fr .8fr .9fr;min-height:30px}
+.b-compact.b-head>:nth-child(3){white-space:normal;text-wrap:balance}
 .b-compact.b-head{border-top:1px solid var(--line)}
 .b-settings{grid-template-columns:repeat(2,1fr)}
 .b-label{font-size:12px}
@@ -275,6 +276,22 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
 .b-compact .b-result{padding:1px}
 }
 
+
+.eth-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+th .eth-split{min-width:106px;font-size:11px}
+th .eth-split span+span{border-left:1px solid #c5d4e5}
+.eth-split button{min-width:0}
+
+#port-choices{grid-template-columns:repeat(8,minmax(0,1fr)) minmax(54px,2fr)}
+#port-choices button:nth-child(10){grid-column:1}
+#port-choices .eth-split{gap:2px}
+.rail .eth-split{position:relative;gap:3px;padding-top:15px}
+.rail .eth-split:before{content:'P8 · ETH';position:absolute;inset:0 0 auto;text-align:center;font:600 10px/13px Consolas,monospace;color:#bce9e0}
+.rail .eth-split .socket{padding:2px 0;flex-direction:column;justify-content:center;gap:2px;font-size:11px}
+.rail .eth-split .socket span{font-size:13px}
+.rail>.socket:first-of-type{font-size:11px;letter-spacing:-.3px;padding:0 3px}
+.die-name{flex-wrap:wrap;gap:2px 6px;font-size:13px}
+.die-name span{font:11px/1.3 "Segoe UI",sans-serif}
 </style>
 <main>
 <nav style="margin:0 2px 12px"><a style="color:#2458c8;text-decoration:none;font-weight:600" href="../index.html">← 机器目录</a></nav>
@@ -300,7 +317,7 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
       </div>
       <div id="host-alerts" aria-label="各卡主机传输告警"></div>
       <svg id="map" viewBox="0 0 700 356" role="group" aria-label="选择 NPU 切换机内链路，选择外网查看端口"></svg>
-      <div class="map-key"><span style="--key:#2863d3">CPU 亲和性</span><span class="hccs-key" style="--key:#208094" hidden>HCCS · 机内示意，状态和带宽未实测</span><span style="--key:#079775">机内 Mesh</span><span style="--key:#8246c5">UB 出框</span><span style="--key:#df6b17">以太网</span><b class="cross">! 带宽告警 · GB/s</b><b class="cross">✕ 未连通</b><b class="slow">降宽</b></div>
+      <div class="map-key"><span style="--key:#2863d3">CPU 插槽亲和</span><span class="hccs-key" style="--key:#208094" hidden>HCCS · 机内示意，状态和带宽未实测</span><span style="--key:#079775">机内 Mesh</span><span style="--key:#8246c5">UB 出框</span><span style="--key:#df6b17">以太网</span><b class="cross">! 带宽告警 · GB/s</b><b class="cross">✕ 未连通</b><b class="slow">降宽</b></div>
     </div>
     <aside class="inspector">
       <div class="line"><b>端口详情</b><select id="inspect-card" aria-label="端口详情选择 NPU"></select></div>
@@ -315,9 +332,9 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
   <div class="top-foot" id="peak-note"></div>
   <div class="top-foot" id="map-source"></div>
 </section>
-<section class="die-view" aria-label="双 Die 端口图">
+<section class="die-view" aria-label="双 UDIE · 18 个物理端口">
   <div class="die-head">
-    <div><strong id="chip-title"></strong><small>功能分区示意 · 端口按编号排列，位置不代表实际布线</small></div>
+    <div><strong id="chip-title"></strong><small>UDIE0 P0 为 H2D，UDIE1 P0 为 H2D(N)。参数面 P8 含两个 ETH 子接口。</small></div>
     <div id="npu-tabs" role="group" aria-label="切换 NPU"></div>
   </div>
   <div class="package">
@@ -346,13 +363,13 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
   </div>
 </template>
 <div class="line sub">
-<b>逐卡端口矩阵</b>
+<b>逐卡端口矩阵 · 每卡 18 个物理端口</b>
 <div class="legend"><span class="key" style="--dot:#16a085">✓ 已连通</span><span class="key" style="--dot:#e37c52">✕ 未连通</span><span class="key" style="--dot:#b1bfce">? 未知</span></div>
 </div>
 <div class="scroll">
 <table aria-label="NPU 利用率、HBM 空闲和各端口链路状态">
-<thead><tr><th rowspan="2">NPU</th><th rowspan="2">卡状态</th><th rowspan="2">利用率</th><th rowspan="2">HBM 空闲</th>
-<th>0 号</th><th colspan="8">Die 0 · 出框</th><th>0 号</th><th colspan="7">Die 1 · 机内 Mesh</th><th>参数面</th></tr>
+<thead><tr><th rowspan="3">NPU</th><th rowspan="3">卡状态</th><th rowspan="3">利用率</th><th rowspan="3">HBM 空闲</th><th colspan="9">UDIE0</th><th colspan="9">UDIE1</th></tr>
+<tr><th>H2D</th><th colspan="8">出框 UB</th><th>H2D(N)</th><th colspan="7">机内 FullMesh</th><th>P8 · 参数面</th></tr>
 <tr id="ports"></tr></thead><tbody id="matrix"></tbody>
 </table>
 </div>
@@ -361,14 +378,28 @@ main{margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8p
 </footer>
 </section>
 </main>
-<script type="application/json" id="snapshot">{"model":"Atlas 850E","chip":"Ascend950PR","board":"0x27","cards":[{"id":0,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49481.64,"peakTX":49444.24},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51347.56,"peakRX":42472.97},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42294.69,"peakRX":42542.93},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42433.99,"peakRX":42517.28},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42609.96,"peakRX":42544.69},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51489.01,"peakRX":42581.92},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41861.11,"peakRX":41749.44},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41871.22,"peakRX":41589.89},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[1,2,3,4,5,6,7],"hostLink":"UB","peers":{"1/7":[1,"1/7"],"1/6":[2,"1/6"],"1/5":[3,"1/5"],"1/4":[4,"1/4"],"1/3":[5,"1/4"],"1/2":[6,"1/4"],"1/1":[7,"1/4"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":1,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49482.77,"peakTX":49462.39},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51413.06,"peakRX":42224.16},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42277.76,"peakRX":42225.38},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42191.35,"peakRX":42255.78},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42563.44,"peakRX":42190.7},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42534.92,"peakRX":42590.77},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51448.75,"peakRX":41791.44},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41873.04,"peakTX":41614.11},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,2,3,4,5,6,7],"hostLink":"UB","peers":{"1/7":[0,"1/7"],"1/5":[2,"1/5"],"1/6":[3,"1/6"],"1/4":[4,"1/3"],"1/3":[5,"1/3"],"1/2":[6,"1/3"],"1/1":[7,"1/3"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":2,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49486.96,"peakTX":49460.62},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51396.94,"peakRX":42167.78},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42265.49,"peakRX":42239.13},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42182.08,"peakRX":42214.22},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42591.74,"peakRX":42232.28},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42516.04,"peakTX":42590.92},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41858.86,"peakTX":41744.56},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51467.46,"peakRX":41758.35},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,1,3,4,5,6,7],"hostLink":"UB","peers":{"1/6":[0,"1/6"],"1/5":[1,"1/5"],"1/7":[3,"1/7"],"1/4":[4,"1/2"],"1/3":[5,"1/2"],"1/2":[6,"1/2"],"1/1":[7,"1/2"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":3,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49480.65,"peakTX":49435.9},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51412.93,"peakRX":51337.89},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42306.9,"peakRX":51393.22},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42328.82,"peakRX":51344.76},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42587.3,"peakRX":51359.37},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51488.27,"peakTX":42587.13},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51450.41,"peakTX":41784.06},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51467.72,"peakTX":41763.19},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,1,2,4,5,6,7],"hostLink":"UB","peers":{"1/5":[0,"1/5"],"1/6":[1,"1/6"],"1/7":[2,"1/7"],"1/4":[4,"1/1"],"1/3":[5,"1/1"],"1/2":[6,"1/1"],"1/1":[7,"1/1"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":4,"errors":["81B18605","81B18605"],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49480.93,"peakTX":49471.91},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42582.02,"peakTX":51293.62},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42595.79,"peakTX":42242.32},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42557.09,"peakTX":42196.52},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42603.23,"peakTX":42543.41},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51402.4,"peakRX":42521.84},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41732.56,"peakRX":41708.26},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41721.82,"peakRX":41667.4},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,5,6,7],"hostLink":"UB","peers":{"1/4":[0,"1/4"],"1/3":[1,"1/4"],"1/2":[2,"1/4"],"1/1":[3,"1/4"],"1/7":[5,"1/7"],"1/6":[6,"1/6"],"1/5":[7,"1/5"]},"state":"other","util":0,"free":94.5,"health":"Warning"},{"id":5,"errors":["81B18605","81B18605"],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49490.32,"peakTX":49467.77},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42330.78,"peakTX":51343.12},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42199.44,"peakTX":42218.89},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42164.12,"peakTX":42247.07},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42457.26,"peakTX":42412.61},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42529.16,"peakRX":42581.54},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51381.55,"peakRX":41677.67},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41742.48,"peakTX":41660.16},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,6,7],"hostLink":"UB","peers":{"1/4":[0,"1/3"],"1/3":[1,"1/3"],"1/2":[2,"1/3"],"1/1":[3,"1/3"],"1/7":[4,"1/7"],"1/5":[6,"1/5"],"1/6":[7,"1/6"]},"state":"other","util":0,"free":94.5,"health":"Warning"},{"id":6,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49482.96,"peakTX":49451.81},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42299.48,"peakTX":51397.0},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42255.21,"peakTX":42215.39},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42274.95,"peakTX":42246.74},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42320.63,"peakTX":42538.01},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42533.84,"peakTX":42558.75},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41739.52,"peakTX":41724.03},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51378.0,"peakRX":41717.4},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,5,7],"hostLink":"UB","peers":{"1/4":[0,"1/2"],"1/3":[1,"1/2"],"1/2":[2,"1/2"],"1/1":[3,"1/2"],"1/6":[4,"1/6"],"1/5":[5,"1/5"],"1/7":[7,"1/7"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":7,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","DOWN"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49476.18,"peakTX":49467.11},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51405.93,"peakTX":51317.88},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51411.4,"peakTX":42170.35},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51413.04,"peakTX":42230.43},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51345.92,"peakTX":42518.1},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51402.4,"peakTX":42521.59},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51384.37,"peakTX":41698.3},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51375.41,"peakTX":41689.99},"1/8":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"},"1/9":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,5,6],"hostLink":"UB","peers":{"1/4":[0,"1/1"],"1/3":[1,"1/1"],"1/2":[2,"1/1"],"1/1":[3,"1/1"],"1/5":[4,"1/5"],"1/6":[5,"1/6"],"1/7":[6,"1/7"]},"state":"idle","util":0,"free":94.5,"health":"OK"}],"finished":"2026-12-15T12:17:53+00:00","host":{"name":"池化-绿区-A5-128"},"bench":{"H2D":{"at":"2026-12-15T12:06:46+00:00","totals":[378.0922911021408,376.7442145092792,379.9648756611134],"averages":[45.42986461643924,48.01893641397229,48.72509724358954,48.01893641397229,44.723550404461754,47.548193722930705,48.254354552547944,47.548193722930705]},"D2H":{"at":"2026-12-15T12:07:06+00:00","totals":[348.23427634917954,346.4798931605269,340.036599423491],"averages":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205]},"all64":{"at":"2026-12-15T12:07:39+00:00","totals":[1679.304147365437,1685.9384330298408,1686.8705823296646],"averages":[210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928]}},"diagnostic":"诊断时存在出框 UB 降宽告警 81B18605，NPU 4 端口 0/5、0/6，NPU 5 端口 0/5、0/6。仅测试主机与机内 Mesh。","notice":"28 对机内 Mesh 单独补测，主机口及六项汇总保留原测量时间。出框端口不参与测试。","peakTime":"2026-12-15T12:07:01+00:00","hostPeakTime":"2026-12-15T12:07:01+00:00","meshPeakTime":"2026-12-15T12:17:26+00:00","results":[{"name":"单卡 H2D 端口","cap":50.0,"value":49.48164,"per":[49.48164,49.482769999999995,49.486959999999996,49.480650000000004,49.48093,49.49032,49.48296,49.47618],"caps":[50.0,50.0,50.0,50.0,50.0,50.0,50.0,50.0],"at":"2026-12-15T12:07:01+00:00"},{"name":"单卡 D2H 端口","cap":50.0,"value":49.44424,"per":[49.44424,49.46239,49.460620000000006,49.435900000000004,49.47191,49.467769999999994,49.451809999999995,49.46711],"caps":[50.0,50.0,50.0,50.0,50.0,50.0,50.0,50.0],"at":"2026-12-15T12:07:01+00:00"},{"name":"8 卡并发 H2D","cap":400.0,"at":"2026-12-15T12:06:46+00:00","value":378.2671270908445,"cards":[45.42986461643924,48.01893641397229,48.72509724358954,48.01893641397229,44.723550404461754,47.548193722930705,48.254354552547944,47.548193722930705]},{"name":"8 卡并发 D2H","cap":400.0,"at":"2026-12-15T12:07:06+00:00","value":344.9169229777325,"cards":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205]},{"name":"8 卡并发 D2H 最慢卡","cap":50.0,"at":"2026-12-15T12:07:06+00:00","value":30.115820198216152,"per":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205],"caps":[50.0,50.0,50.0,50.0,50.0,50.0,50.0,50.0],"slow":4},{"name":"8 卡 Mesh AlltoAll","cap":2800.0,"at":"2026-12-15T12:07:39+00:00","value":1686.8705823296646}],"limits":[90,90,85,80,70,75]}</script>
+<script type="application/json" id="snapshot">{"model":"Atlas 850E","chip":"Ascend950PR","board":"0x27","cards":[{"id":0,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49481.64,"peakTX":49444.24},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51347.56,"peakRX":42472.97},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42294.69,"peakRX":42542.93},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42433.99,"peakRX":42517.28},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42609.96,"peakRX":42544.69},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51489.01,"peakRX":42581.92},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41861.11,"peakRX":41749.44},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41871.22,"peakRX":41589.89},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[1,2,3,4,5,6,7],"hostLink":"UB","peers":{"1/7":[1,"1/7"],"1/6":[2,"1/6"],"1/5":[3,"1/5"],"1/4":[4,"1/4"],"1/3":[5,"1/4"],"1/2":[6,"1/4"],"1/1":[7,"1/4"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":1,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49482.77,"peakTX":49462.39},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51413.06,"peakRX":42224.16},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42277.76,"peakRX":42225.38},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42191.35,"peakRX":42255.78},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42563.44,"peakRX":42190.7},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42534.92,"peakRX":42590.77},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51448.75,"peakRX":41791.44},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41873.04,"peakTX":41614.11},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,2,3,4,5,6,7],"hostLink":"UB","peers":{"1/7":[0,"1/7"],"1/5":[2,"1/5"],"1/6":[3,"1/6"],"1/4":[4,"1/3"],"1/3":[5,"1/3"],"1/2":[6,"1/3"],"1/1":[7,"1/3"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":2,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49486.96,"peakTX":49460.62},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51396.94,"peakRX":42167.78},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42265.49,"peakRX":42239.13},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42182.08,"peakRX":42214.22},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42591.74,"peakRX":42232.28},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42516.04,"peakTX":42590.92},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41858.86,"peakTX":41744.56},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51467.46,"peakRX":41758.35},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,1,3,4,5,6,7],"hostLink":"UB","peers":{"1/6":[0,"1/6"],"1/5":[1,"1/5"],"1/7":[3,"1/7"],"1/4":[4,"1/2"],"1/3":[5,"1/2"],"1/2":[6,"1/2"],"1/1":[7,"1/2"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":3,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49480.65,"peakTX":49435.9},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51412.93,"peakRX":51337.89},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42306.9,"peakRX":51393.22},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42328.82,"peakRX":51344.76},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42587.3,"peakRX":51359.37},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51488.27,"peakTX":42587.13},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51450.41,"peakTX":41784.06},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51467.72,"peakTX":41763.19},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"288-383","sockets":[1],"ubPeers":[0,1,2,4,5,6,7],"hostLink":"UB","peers":{"1/5":[0,"1/5"],"1/6":[1,"1/6"],"1/7":[2,"1/7"],"1/4":[4,"1/1"],"1/3":[5,"1/1"],"1/2":[6,"1/1"],"1/1":[7,"1/1"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":4,"errors":["81B18605","81B18605"],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49480.93,"peakTX":49471.91},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42582.02,"peakTX":51293.62},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42595.79,"peakTX":42242.32},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42557.09,"peakTX":42196.52},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42603.23,"peakTX":42543.41},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51402.4,"peakRX":42521.84},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41732.56,"peakRX":41708.26},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":41721.82,"peakRX":41667.4},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,5,6,7],"hostLink":"UB","peers":{"1/4":[0,"1/4"],"1/3":[1,"1/4"],"1/2":[2,"1/4"],"1/1":[3,"1/4"],"1/7":[5,"1/7"],"1/6":[6,"1/6"],"1/5":[7,"1/5"]},"state":"other","util":0,"free":94.5,"health":"Warning"},{"id":5,"errors":["81B18605","81B18605"],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49490.32,"peakTX":49467.77},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":200,"width":"X2","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42330.78,"peakTX":51343.12},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42199.44,"peakTX":42218.89},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42164.12,"peakTX":42247.07},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42457.26,"peakTX":42412.61},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":42529.16,"peakRX":42581.54},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51381.55,"peakRX":41677.67},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41742.48,"peakTX":41660.16},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,6,7],"hostLink":"UB","peers":{"1/4":[0,"1/3"],"1/3":[1,"1/3"],"1/2":[2,"1/3"],"1/1":[3,"1/3"],"1/7":[4,"1/7"],"1/5":[6,"1/5"],"1/6":[7,"1/6"]},"state":"other","util":0,"free":94.5,"health":"Warning"},{"id":6,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49482.96,"peakTX":49451.81},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42299.48,"peakTX":51397.0},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42255.21,"peakTX":42215.39},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42274.95,"peakTX":42246.74},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42320.63,"peakTX":42538.01},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":42533.84,"peakTX":42558.75},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":41739.52,"peakTX":41724.03},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakTX":51378.0,"peakRX":41717.4},"1/8":{"status":"UP","capacity":200,"kind":"ETH","media":"Optical","speed":200,"width":"X2","maxWidth":"X2"},"1/9":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,5,7],"hostLink":"UB","peers":{"1/4":[0,"1/2"],"1/3":[1,"1/2"],"1/2":[2,"1/2"],"1/1":[3,"1/2"],"1/6":[4,"1/6"],"1/5":[5,"1/5"],"1/7":[7,"1/7"]},"state":"idle","util":0,"free":94.5,"health":"OK"},{"id":7,"errors":[],"occupied":false,"ports":["UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","UP","DOWN"],"links":{"0/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":49476.18,"peakTX":49467.11},"0/1":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/2":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/3":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/4":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/5":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/6":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/7":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"0/8":{"status":"UP","capacity":400,"kind":"UB","media":"Optical","speed":400,"width":"X4","maxWidth":"X4"},"1/0":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":0,"peakTX":0},"1/1":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51405.93,"peakTX":51317.88},"1/2":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51411.4,"peakTX":42170.35},"1/3":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51413.04,"peakTX":42230.43},"1/4":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51345.92,"peakTX":42518.1},"1/5":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51402.4,"peakTX":42521.59},"1/6":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51384.37,"peakTX":41698.3},"1/7":{"status":"UP","capacity":400,"kind":"UB","media":"Electrical","speed":400,"width":"X4","maxWidth":"X4","peakRX":51375.41,"peakTX":41689.99},"1/8":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"},"1/9":{"status":"DOWN","capacity":200,"kind":"ETH","media":"Optical"}},"affinity":"96-191","sockets":[0],"ubPeers":[0,1,2,3,4,5,6],"hostLink":"UB","peers":{"1/4":[0,"1/1"],"1/3":[1,"1/1"],"1/2":[2,"1/1"],"1/1":[3,"1/1"],"1/5":[4,"1/5"],"1/6":[5,"1/6"],"1/7":[6,"1/7"]},"state":"idle","util":0,"free":94.5,"health":"OK"}],"finished":"2026-12-15T12:17:53+00:00","host":{"name":"池化-绿区-A5-128"},"bench":{"H2D":{"at":"2026-12-15T12:06:46+00:00","totals":[378.0922911021408,376.7442145092792,379.9648756611134],"averages":[45.42986461643924,48.01893641397229,48.72509724358954,48.01893641397229,44.723550404461754,47.548193722930705,48.254354552547944,47.548193722930705]},"D2H":{"at":"2026-12-15T12:07:06+00:00","totals":[348.23427634917954,346.4798931605269,340.036599423491],"averages":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205]},"all64":{"at":"2026-12-15T12:07:39+00:00","totals":[1679.304147365437,1685.9384330298408,1686.8705823296646],"averages":[210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928,210.50471511353928]}},"diagnostic":"诊断时存在出框 UB 降宽告警 81B18605，NPU 4 端口 0/5、0/6，NPU 5 端口 0/5、0/6。仅测试主机与机内 Mesh。","notice":"28 对机内 Mesh 单独补测，主机口及六项汇总保留原测量时间。出框端口不参与测试。","peakTime":"2026-12-15T12:07:01+00:00","hostPeakTime":"2026-12-15T12:07:01+00:00","meshPeakTime":"2026-12-15T12:17:26+00:00","results":[{"name":"单卡 H2D 端口","cap":56.0,"value":49.48164,"per":[49.48164,49.482769999999995,49.486959999999996,49.480650000000004,49.48093,49.49032,49.48296,49.47618],"caps":[56.0,56.0,56.0,56.0,56.0,56.0,56.0,56.0],"at":"2026-12-15T12:07:01+00:00"},{"name":"单卡 D2H 端口","cap":56.0,"value":49.44424,"per":[49.44424,49.46239,49.460620000000006,49.435900000000004,49.47191,49.467769999999994,49.451809999999995,49.46711],"caps":[56.0,56.0,56.0,56.0,56.0,56.0,56.0,56.0],"at":"2026-12-15T12:07:01+00:00"},{"name":"8 卡并发 H2D","cap":448.0,"at":"2026-12-15T12:06:46+00:00","value":378.2671270908445,"cards":[45.42986461643924,48.01893641397229,48.72509724358954,48.01893641397229,44.723550404461754,47.548193722930705,48.254354552547944,47.548193722930705]},{"name":"8 卡并发 D2H","cap":448.0,"at":"2026-12-15T12:07:06+00:00","value":344.9169229777325,"cards":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205]},{"name":"8 卡并发 D2H 最慢卡","cap":56.0,"at":"2026-12-15T12:07:06+00:00","value":30.115820198216152,"per":[32.939203227632575,41.87947415782597,50.113915295130205,50.113915295130205,30.115820198216152,39.52676421353696,50.113915295130205,50.113915295130205],"caps":[56.0,56.0,56.0,56.0,56.0,56.0,56.0,56.0],"slow":4},{"name":"8 卡 Mesh AlltoAll","cap":3136.0,"at":"2026-12-15T12:07:39+00:00","value":1686.8705823296646}],"limits":[90,90,85,80,70,75]}</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const snapshot = JSON.parse($('snapshot').textContent);
-const names = ['0/0 和 1/0','出框','机内 Mesh','参数面'];
-const labels = Array.from({length:18},(_,i)=> Math.floor(i/9)+'/'+i%9);
-const portGroup = i=>i%9===0?0:i<9?1:i===17?3:2;
+const names = ['H2D / H2D(N)','出框 UB','机内 FullMesh','参数面 ETH'];
+const labels = Array.from({length:19},(_,i)=>i<9?'0/'+i:'1/'+(i-9));
+const portGroup = i=>i===0||i===9?0:i<9?1:i<17?2:3;
+const usage = i=>i===0?'UDIE0 P0 · H2D':i===9?'UDIE1 P0 · H2D(N)':
+  i>=17?'UDIE1 P8 · 参数面 ETH '+labels[i]:names[portGroup(i)];
+function addInterfaces(parent,card,base,fn){
+  // Nine physical positions per UDIE. ETH 1/9 is not a physical P9.
+  for(let p=0;p<9;p++){
+    const i=base+p;
+    if(i===17){
+      const split=add(parent,'div','','eth-split');
+      split.setAttribute('role','group');
+      split.setAttribute('aria-label','UDIE1 P8 参数面');
+      for(const j of [17,18])fn(split,j,card.interfaces[j]);
+    }else fn(parent,i,card.interfaces[i]);
+  }
+}
 const percent = v=>v==null?'—':v+'%';
 let current;
 function add(parent,tag,txt,cls=''){
@@ -405,7 +436,7 @@ function meshPairs(){
     for(const [port,[peer,other]] of Object.entries(c.peers||{})){
       const b=byId(peer);
       if(!b||c.id>=peer) continue;
-      const ends=[c.ports[labels.indexOf(port)],b.ports[labels.indexOf(other)]];
+      const ends=[c.interfaces[labels.indexOf(port)],b.interfaces[labels.indexOf(other)]];
       const status=ends.includes('DOWN')?'DOWN':ends.every(v=>v==='UP')?'UP':'UNKNOWN';
       pairs.push({a:c.id,b:peer,port,other,status});
     }
@@ -414,9 +445,9 @@ function meshPairs(){
 }
 let bandwidthMode=true;
 function faults(card,pairs){
-  const down=labels.filter((_,i)=>card.ports[i]==='DOWN');
+  const down=labels.filter((_,i)=>card.interfaces[i]==='DOWN');
   const mesh=pairs.filter(e=>e.status==='DOWN'&&(e.a===card.id||e.b===card.id));
-  const critical=!!mesh.length||card.ports.some((s,i)=>s==='DOWN'&&[0,2].includes(portGroup(i)));
+  const critical=!!mesh.length||card.interfaces.some((s,i)=>s==='DOWN'&&[0,2].includes(portGroup(i)));
   const tips=down.length?'未连通 '+down.join('、'):'';
   const remote=mesh.filter(e=>!down.includes(e.a===card.id?e.port:e.other));
   return {down,critical,tip:[tips,remote.length?'另有 '+remote.length+' 条 Mesh 对端未连通':''].filter(Boolean).join(' · ')};
@@ -432,7 +463,7 @@ function alertSummary(card,pairs){
   const failures=current.cards.map(c=>[c.id,faults(c,pairs)]);
   const hot=failures.filter(([,f])=>f.critical).map(([id])=>id);
   const n=failures.filter(([,f])=>f.down.length).length;
-  const unknown=current.cards.flatMap(c=>c.ports).filter(s=>s==='UNKNOWN').length;
+  const unknown=current.cards.flatMap(c=>c.interfaces).filter(s=>s==='UNKNOWN').length;
   area.replaceChildren();
   area.className='fault-line'+(hot.length?' critical':n||unknown?'':' ok');
   add(area,'b',hot.length?'优先检查 NPU '+hot.join('、'):n?n+' 张卡有未连通端口':unknown?'存在未确认端口':'全部端口已连通');
@@ -444,7 +475,7 @@ function alertSummary(card,pairs){
       btn.onclick=()=>showChip(byId(id),k);
     }
   }
-  if(unknown) add(area,'span',unknown+' 个端口未知');
+  if(unknown) add(area,'span',unknown+' 个接口未知');
   for(const c of current.cards){
     const reduced=reducedPorts(c);
     if(!reduced.length)continue;
@@ -453,6 +484,7 @@ function alertSummary(card,pairs){
   }
   add(area,'span','点击端口定位链路。红色感叹号表示带宽低于巡检线。');
 }
+const physicalText='物理峰值 56 GB/s';
 const capText=info=>info?.capacity?info.capacity/8+' GB/s':'—';
 function rate(info,dir){
   if(info?.status==='DOWN') return '— 未连通';
@@ -465,13 +497,13 @@ function pairRate(info){
   const parts=['TX','RX'].map(dir=>rate(info,dir).replace(' GB/s',''));
   return parts[0].startsWith('未')&&parts[0]===parts[1]?parts[0]:parts.join(' / ');
 }
-function bandwidthBox(info,status){
+function bandwidthBox(info,status,group){
   const box=$('rates');
   box.replaceChildren();
   for(const [title,value] of [
     ['实测发送峰值 TX',status==='DOWN'?'— 未连通':rate(info,'TX')],
     ['实测接收峰值 RX',status==='DOWN'?'— 未连通':rate(info,'RX')],
-    ['设备标称带宽',capText(info)]
+    group===3?['ETH 设备速率',capText(info)]:['单口物理峰值','56 GB/s']
   ]){
     const row=add(box,'div','','rate-row');
     add(row,'span',title);add(row,'b',value);
@@ -492,9 +524,13 @@ function drawMap(card,i){
   $('bw-caption').textContent=bandwidthMode?'NPU '+active+' 本端峰值 TX / RX（GB/s）':'NPU '+active+' 至各卡 · 本端口 ↔ 对端口';
   const narrow=matchMedia('(max-width:620px)').matches;
   svg.setAttribute('viewBox',narrow?'0 0 390 672':'0 0 766 452');
-  const points=narrow?[[66,231],[144,147],[246,147],[324,231],[324,329],[246,413],[144,413],[66,329]]:
+  const positions=narrow?[[66,231],[144,147],[246,147],[324,231],[324,329],[246,413],[144,413],[66,329]]:
     [[206,152],[304,77],[424,77],[522,152],[522,300],[424,375],[304,375],[206,300]];
-  const sockets=[...new Set(cards.flatMap(c=>c.sockets||[]))].sort((a,b)=>b-a);
+  const sockets=[...new Set(cards.flatMap(c=>c.sockets||[]))];
+  const groups=sockets.map(id=>cards.filter(c=>c.sockets?.length===1&&c.sockets[0]===id));
+  const order=groups.length===2&&groups.every(g=>g.length===4)?groups.flat():cards;
+  const points=[];
+  order.forEach((c,j)=>points[c.id]=positions[j]);
   const hostType=[...new Set(cards.map(c=>c.hostLink||'?'))].join(' / ');
   $('map-summary').textContent='CPU ↔ NPU · '+hostType+'　|　'+
     (pairs.length?'Mesh 两端连通 '+pairs.filter(e=>e.status==='UP').length+' / '+pairs.length+' 对':'机内对端未确认');
@@ -513,7 +549,16 @@ function drawMap(card,i){
   const alerts=$('host-alerts');
   alerts.replaceChildren();
   for(const c of cards){
-    for(const a of hostWarnings[c.id]||[]){
+    const issues=hostWarnings[c.id]||[];
+    if(issues.length>1){
+      const btn=add(alerts,'button','Rank '+c.id+' · '+issues.length+' 项');
+      btn.setAttribute('aria-pressed',String(c.id===active));
+      btn.title=issues.map(a=>a.tip).join(' · ');
+      btn.setAttribute('aria-label',btn.title);
+      btn.onclick=()=>showChip(c,0);
+      continue;
+    }
+    for(const a of issues){
       const btn=add(alerts,'button','');
       btn.setAttribute('aria-pressed',String(c.id===active));
       add(btn,'strong','Rank '+c.id+' · '+a.name+' ');
@@ -616,7 +661,7 @@ function drawMap(card,i){
         const sign=cpu.bus<cy?-1:1,dir=alarm.toHost?sign:-sign;
         const outer=Math.abs(cpu.bus-cy)>100;
         const py=outer?cy+sign*(narrow?84:76):cy+sign*42;
-        const px=outer&&!narrow?cx-18:cx;
+        const px=outer&&!narrow?cx+(cx>380?12:-18):cx;
         flags.push(()=>{
           const g=shape('g',{class:'bw-flag',role:'button',tabindex:0,'data-rank':c.id,'aria-label':tip});
           shape('title',{},g,tip+' · 点击选中该卡');
@@ -641,10 +686,10 @@ function drawMap(card,i){
   }
   const [x,y]=points[active],upper=y<(narrow?280:226);
   const reduced=reducedPorts(card);
-  const nets=[{group:1,p:1,y:102,title:'UB 交换网络'},{group:3,p:17,y:350,title:'以太网 · UBoE'}];
+  const nets=[{group:1,p:1,y:102,title:'UB 交换网络'},{group:3,p:17,y:350,title:'P8 参数面 ETH'}];
   for(const net of nets){
     const ub=net.group===1;
-    const failed=labels.filter((_,k)=>portGroup(k)===net.group&&card.ports[k]==='DOWN');
+    const failed=labels.filter((_,k)=>portGroup(k)===net.group&&card.interfaces[k]==='DOWN');
     const endX=narrow?(ub?93:297):686;
     let path,markY;
     if(narrow){
@@ -667,7 +712,7 @@ function drawMap(card,i){
     edge.style.cursor='pointer';
     edge.onclick=()=>selectPort(card,labels.indexOf(port));
     shape('title',{},edge,msg+' · '+(failed.length?failed.join('、')+' 未连通':'外部路径示意'));
-    if(failed.length)breaks.push([endX,markY,tint.down,msg+' '+failed.join('、')+' 未连通',edge.onclick]);
+    if(failed.length&&(ub||failed.length===2))breaks.push([endX,markY,tint.down,msg+' '+failed.join('、')+' 未连通',edge.onclick]);
     if(ub&&reduced.length){
       const info=card.links[reduced[0]];
       const title=reduced.join('、')+' 降宽',rate='每口 '+info.speed/8+' GB/s';
@@ -688,7 +733,7 @@ function drawMap(card,i){
     const src=byId(e.b===active?e.b:e.a), port=e.b===active?e.other:e.port;
     const reading=src.links?.[port];
     if(e.status==='DOWN'){
-      const a=byId(e.a),fromA=a.ports[labels.indexOf(e.port)]==='DOWN';
+      const a=byId(e.a),fromA=a.interfaces[labels.indexOf(e.port)]==='DOWN';
       const text='NPU '+e.a+' '+e.port+' ↔ NPU '+e.b+' '+e.other+' 未连通';
       breaks.push([(ax+bx)/2,(ay+by)/2,'#bf1531',text,()=>showChip(fromA?a:byId(e.b),labels.indexOf(fromA?e.port:e.other))]);
     }
@@ -696,7 +741,7 @@ function drawMap(card,i){
     line.setAttribute('class','edge-hit');
     line.onclick=()=>showChip(src,labels.indexOf(port));
     shape('title',{},line,'NPU '+e.a+' · '+e.port+' ↔ NPU '+e.b+' · '+e.other+'　'+linkText[e.status]+
-      '\nNPU '+src.id+' 峰值 TX '+rate(reading,'TX')+' · RX '+rate(reading,'RX')+' · 标称 '+capText(reading));
+      '\nNPU '+src.id+' 峰值 TX '+rate(reading,'TX')+' · RX '+rate(reading,'RX')+' · '+physicalText);
   }
   for(const cpu of cpus){
     const affinities=[...new Set(cards.filter(c=>c.sockets?.includes(cpu.id)).map(c=>c.affinity))];
@@ -704,14 +749,14 @@ function drawMap(card,i){
   }
   if(!cpus.length) node(narrow?185:80,narrow?33:84,136,'CPU · '+hostType,'亲和性未知','unknown');
   for(const net of nets){
-    const ports=card.ports.filter((_,n)=>portGroup(n)===net.group);
+    const ports=card.interfaces.filter((_,n)=>portGroup(n)===net.group);
     const count=ports.filter(s=>s==='UP').length, unknown=ports.includes('UNKNOWN');
-    const summary=(net.group===1?'0/1–8':'1/8')+' · '+(unknown?'?':count?'✓ '+count+'/'+ports.length:'✕ '+ports.length);
-    const firstDown=card.ports.findIndex((s,k)=>portGroup(k)===net.group&&s==='DOWN');
+    const summary=net.group===3?['1/8','1/9'].map((p,k)=>p+' '+symbol[ports[k]]).join(' · '):'0/1–8'+' · '+(unknown?'?':count?'✓ '+count+'/'+ports.length:'✕ '+ports.length);
+    const firstDown=card.interfaces.findIndex((s,k)=>portGroup(k)===net.group&&s==='DOWN');
     const caps=labels.filter((_,k)=>portGroup(k)===net.group).map(p=>capText(card.links?.[p]));
-    const limit=new Set(caps).size===1?'单口标称 '+caps[0]:'按端口查看';
+    const limit=net.group===1?physicalText:new Set(caps).size===1?'单口速率 '+caps[0]:'按接口查看';
     node(narrow?(net.p===1?93:297):686,narrow?635:net.y,136,net.title,summary,unknown?'unknown':net.group===1?'ub':'eth',
-      ()=>selectPort(card,firstDown>=0?firstDown:net.p),bandwidthMode?(net.group===1&&reduced.length?'标称 '+limit.replace('单口标称 ',''):limit):null);
+      ()=>selectPort(card,firstDown>=0?firstDown:net.p),bandwidthMode?limit:null);
   }
   for(const c of cards){
     const [cx,cy]=points[c.id];
@@ -719,7 +764,7 @@ function drawMap(card,i){
     const desc=label&&c.id!==active?label+' ↔ '+card.peers[label][1]:(label||'对端未知');
     const reading=c.id!==active&&label?card.links?.[label]:null;
     const display=bandwidthMode?(c.id===active?'当前卡 · '+labels[i]:reading?pairRate(reading):'未采集'):desc;
-    const third=bandwidthMode?(c.id===active?linkText[c.ports[i]]:reading?'标称 '+capText(reading):'—'):null;
+    const third=bandwidthMode?(c.id===active?linkText[c.interfaces[i]]:reading?physicalText:'—'):null;
     node(cx,cy,narrow?92:98,'NPU '+c.id,display,c.id===active?'selected':c.id===target?'peer':'npu',()=>{
       const back=label&&c.id!==active?labels.indexOf(card.peers[label][1]):i;
       showChip(c,back);
@@ -728,19 +773,19 @@ function drawMap(card,i){
   for(const drawFlag of flags)drawFlag();
   for(const args of breaks)markBreak(...args);
   $('map-source').textContent=(pairs.length?'对端来自驱动 atlas_850_1.json，已核对卡号与 UB 拓扑。点击连线查看该端口。':'未获得匹配的驱动拓扑，未绘制机内连线。')+
-    ' CPU 分支表示亲和关系。红色分支标示该卡与主机之间的带宽告警，未定位到具体物理端口。紫线和橙线仅示意所选卡的外部路径。黄色标签按协商速率换算，点击可切换降宽端口。';
+    ' CPU 分支按亲和核映射到 Socket，未采集 NUMA 节点或内存页落点。红色分支标示该卡与主机之间的带宽告警，未定位到具体物理端口。紫线和橙线仅示意所选卡的外部路径。黄色标签按协商速率换算，点击可切换降宽端口。';
 }
 function inspectPort(card,i){
   inspected=i;
-  const name=labels[i], info=card.links?.[name]||{}, group=portGroup(i), status=card.ports[i];
+  const name=labels[i], info=card.links?.[name]||{}, group=portGroup(i), status=card.interfaces[i];
   const peer=card.peers?.[name], dest=peer&&byId(peer[0]);
   $('inspect-card').value=String(card.id);
   const buttons=$('port-choices');
   if(buttons.dataset.id!==String(card.id)){
     buttons.replaceChildren();
     buttons.dataset.id=card.id;
-    card.ports.forEach((s,n)=>{
-      const btn=add(buttons,'button',labels[n],'pt choice '+s);
+    for(const base of [0,9])addInterfaces(buttons,card,base,(slot,n,s)=>{
+      const btn=add(slot,'button',labels[n],'pt choice '+s);
       bindPort(btn,card,n);
     });
   }
@@ -749,20 +794,18 @@ function inspectPort(card,i){
   add(head,'b','NPU '+card.id+' · '+name);
   add(head,'b',linkText[status],status==='UP'?'idle':status==='DOWN'?'busy':'other');
   function fact(key,value){add(facts,'dt',key);add(facts,'dd',value)}
-  fact('用途',['0 号口 · 对端待确认','原生 UB 出框 · CLOS','机内 Mesh · 直连','参数面 · UBoE'][group]);
+  fact('用途',usage(i));
   fact('介质',[info.kind,({Electrical:'电口',Optical:'光口'})[info.media]].filter(Boolean).join(' · ')||'未知');
-  bandwidthBox(info,status);
+  bandwidthBox(info,status,group);
   fact('协商速率',info.speed?info.speed+' Gbps'+(info.width?' · '+info.width:''):status==='DOWN'?'— 未连通':'未获取');
   fact('端口能力',info.capacity?info.capacity+' Gbps':'未获取');
-  fact('对端',dest?'NPU '+dest.id+' · '+peer[1]+'　'+linkText[dest.ports[labels.indexOf(peer[1])]]:'未确认');
+  fact('对端',dest?'NPU '+dest.id+' · '+peer[1]+'　'+linkText[dest.interfaces[labels.indexOf(peer[1])]]:'未确认');
   fact('主机互联',card.hostLink||'未获取');
   fact('CPU 亲和',card.affinity||'未获取');
-  const extra=card.links?.['1/9'];
-  if(extra) fact('额外接口','1/9 · '+extra.kind+' · '+linkText[extra.status]);
   const note=status==='DOWN'?'端口未连通。':reducedPorts(card).includes(name)?
     '端口降宽 · '+info.maxWidth+' → '+info.width+'，'+info.capacity+' → '+info.speed+' Gbps，当前单向速率 '+info.speed/8+' GB/s。':info.peakTX===0&&info.peakRX===0?'主机拷贝期间该口未观察到流量，无法确定峰值。':
     Number.isFinite(info.peakTX)?(group===0?'主机拷贝实测，TX 为卡到主机，RX 为主机到卡。物理对端未确认。':'Mesh 压测取本端单口峰值，非整卡拷贝吞吐。'):'没有匹配的压测记录。';
-  $('port-tip').textContent=note+(extra?' 1/9 为额外接口，未计入 18 口。':'');
+  $('port-tip').textContent=note;
   const go=$('peer-go');
   go.hidden=!dest;
   if(dest){
@@ -773,9 +816,9 @@ function inspectPort(card,i){
 }
 function selectPort(card,i){
   inspectPort(card,i);
-  const status=card.ports[i], group=portGroup(i);
-  const title='NPU '+card.id+' · '+labels[i]+' · '+names[group]+' · '+linkText[status];
-  const tips=['两个 Die 的 0 号口单独统计，未确认对端。',
+  const status=card.interfaces[i], group=portGroup(i);
+  const title='NPU '+card.id+' · '+labels[i]+' · '+usage(i)+' · '+linkText[status];
+  const tips=['P0 用途沿用架构图标注，具体流量路径未确认。',
     '原生 UB 出框互联，实际通信取决于选路和对端。',
     '机内 NPU 直连，端口号不代表对端 NPU 编号。','参数面端口，可用于 UBoE。'];
   const peer=card.peers?.[labels[i]], speed=card.links?.[labels[i]]?.speed;
@@ -787,7 +830,7 @@ function selectPort(card,i){
 }
 function bindPort(button,card,i,fromMatrix=false){
   button.dataset.target=card.id+'-'+i;
-  button.title='NPU '+card.id+' · '+labels[i]+' · '+names[portGroup(i)]+' · '+linkText[card.ports[i]];
+  button.title='NPU '+card.id+' · '+labels[i]+' · '+usage(i)+' · '+linkText[card.interfaces[i]];
   button.setAttribute('aria-label',button.title);
   button.setAttribute('aria-pressed','false');
   button.onclick=()=>{
@@ -801,27 +844,20 @@ matchMedia('(max-width:620px)').addEventListener('change',()=>{
 });
 function showChip(card,i=inspected){
   selectedId=card.id;
-  $('chip-title').textContent='NPU '+card.id+'  /  双 Die 端口图';
+  $('chip-title').textContent='NPU '+card.id+'  /  双 UDIE · 18 个物理端口';
   for(const tab of $('npu-tabs').children) tab.setAttribute('aria-pressed',String(+tab.dataset.id===card.id));
   for(const row of $('matrix').children) row.classList.toggle('selected',+row.dataset.id===card.id);
   for(const die of [0,1]){
     const view=$('die'+die);
     view.replaceChildren($('die-layout').content.cloneNode(true));
-    const states=card.ports.slice(die*9,die*9+9);
-    const count=s=>states.filter(v=>v===s).length;
-    view.querySelector('b').textContent='Die '+die;
-    const tally=view.querySelector('.die-name span');
-    tally.className='tally';
-    for(const s of ['UP','DOWN','UNKNOWN']){
-      if(s==='UNKNOWN'&&!count(s)) continue;
-      add(tally,'b',symbol[s]+' '+count(s),s).title=linkText[s];
-    }
+    view.querySelector('b').textContent='UDIE'+die+' · P0–P8';
+    view.querySelector('.die-name span').textContent=die?'P8 · 参数面':'P1–8 · 出框 UB';
     const cores=view.querySelector('.cores');
     for(let n=0;n<18;n++) add(cores,'i','');
     const rail=view.querySelector('.rail');
-    states.forEach((s,p)=>{
-      const i=die*9+p;
-      const btn=add(rail,'button',labels[i],'socket '+s);
+    addInterfaces(rail,card,die*9,(slot,i,s)=>{
+      const title=i===0?'H2D':i===9?'H2D(N)':labels[i];
+      const btn=add(slot,'button',title,'socket '+s);
       add(btn,'span',symbol[s]);
       bindPort(btn,card,i);
     });
@@ -862,7 +898,7 @@ function addPortReferences(root,data){
     add(item,'dd',usage,'ref-use');
   }
   add(section,'p','* 数据链路层按 112 Gbps × 4、RS(128,120) 和 AMCTL 示例周期估算。实测取本机已采样单口的最大值。');
-  add(section,'p','利用率和告警以设备上报的标称带宽为基准。单卡巡检汇总取 8 卡峰值中的最低值。');
+  add(section,'p','利用率与告警按物理峰值计算。单卡 56、八卡并发 448、Mesh AlltoAll 3136 GB/s。单卡汇总取 8 卡最低峰值。');
 }
 
 function buildBench(data){
@@ -876,7 +912,7 @@ function buildBench(data){
   add(title,'h2','带宽巡检');
   const badge=add(title,'b','','b-badge');
   const controls=add(top,'div','','b-tools');
-  add(title,'small','GB/s · 8 Rank');
+  add(title,'small','GB/s · 物理峰值基准');
   const moments=rows.map(r=>r.at).filter(Boolean).sort();
   if(moments.length)add(controls,'small',when(moments.at(-1))+' 北京时间');
   const toggle=add(controls,'button','设置阈值');
@@ -902,7 +938,7 @@ function buildBench(data){
   const details=add(foot,'details','','b-detail');
   add(details,'summary','测量口径与各轮数据');
   const meta=add(details,'div','','b-meta');
-  add(meta,'p','单口物理峰值为 112 × 4 ÷ 8 = 56 GB/s。数据链路层按 56 × 120/128 × 6656/6696 ≈ 52.19 GB/s 估算，实际物理层速率、纠错配置和对齐周期未核验。400 Gbps 折算为 50 GB/s，标称值仅作参考。');
+  add(meta,'p','单口物理峰值为 112 × 4 ÷ 8 = 56 GB/s。数据链路层按 56 × 120/128 × 6656/6696 ≈ 52.19 GB/s 估算，实际物理层速率、纠错配置和对齐周期未核验。400 Gbps 折算为 50 GB/s，仅供设备速率和降宽检查。');
   add(meta,'p','本次测试 Rank 0–7 对应同编号的逻辑 NPU。单卡汇总取各卡最低峰值，并发汇总取整机吞吐。阈值为自定义利用率，使用未舍入的数值判定。红色 ! 标示低于阈值的卡。');
   [0,1,2,3,5].forEach(i=>{
     const r=rows[i],rounds=data.bench?.[({2:'H2D',3:'D2H',5:'all64'})[i]]?.totals;
@@ -910,7 +946,7 @@ function buildBench(data){
   });
   add(meta,'p','单卡取 0/0 端口的 200 ms 峰值读数，H2D 为 RX，D2H 为 TX。每卡均参与告警判断。');
   add(meta,'p','8 卡并发使用共同计时区间，取三轮整机吞吐均值。最慢卡取每卡三轮均值中的最小值。');
-  add(meta,'p','AlltoAll 每个对端 64 MiB，取三轮最佳跨卡有效吞吐，仅计发送，排除本卡。设备标称带宽按 56 个单向端口求和。');
+  add(meta,'p','AlltoAll 每个对端 64 MiB，取三轮最佳跨卡有效吞吐，仅计发送，排除本卡。物理峰值按 56 个单向端口 × 56 GB/s 计算。');
   add(foot,'small','单卡汇总取最低值 · 并发汇总为整机值 · 点击 Rank 查看拓扑');
   if(data.notice)add(root,'div',data.notice,'b-note');
   if(data.diagnostic)add(root,'div',data.diagnostic,'b-note');
@@ -945,7 +981,7 @@ function buildBench(data){
       issues.push('NPU '+c.id+' · '+[c.health!=='OK'?[c.health,...new Set(c.errors||[])].join(' '):'',...affected].filter(Boolean).join('，'));
   }
   if(issues.length)add(root,'div','端口与健康告警　'+issues.join('　｜　'),'b-note');
-  if(data.chip==='Ascend950PR')add(root,'div','950PR 使用端口标称速率折算，主机侧按每卡 0/0 单口计算。告警线为自定义巡检参考，未做厂商验收标定。','b-note');
+  add(root,'div','主机侧按每卡 0/0 单口计算。低于物理峰值巡检线不代表端口降宽或硬件故障。','b-note');
   let thresholds=[...data.limits];
   const titles=['单卡 H2D','单卡 D2H','并发 H2D','并发 D2H','最慢 D2H','Mesh AlltoAll'];
   const perCard=i=>rows[i].per||rows[i].cards||[];
@@ -974,7 +1010,9 @@ function buildBench(data){
           if(r.per)hits.add(j);
           return (r.per?'Rank '+j+'  ':'')+rate(vs[j])+' < '+rate(cs[j]*lim/100);
         });
-        alerts.push(r.name+'　'+reasons.join('，')+' GB/s');
+        const repeated=r.per && bad.length===vs.length && cs.every(c=>c===cs[0]);
+        const reason=repeated?'全部 '+bad.length+' 卡低于 '+rate(cs[0]*lim/100):reasons.join('，');
+        alerts.push(r.name+'　'+reason+' GB/s');
       }
       if(miss.length)unset.push(r.name+(r.per&&miss.length<8?'（Rank '+miss.join('、')+'）':''));
       const status=bad.length?'warn':miss.length?'none':'ok';
@@ -994,7 +1032,7 @@ function buildBench(data){
     const head=add(desktop,'div','','b-row b-head');
     add(head,'span','场景 · GB/s');
     data.cards.forEach(c=>rankLabel(head,c,hits.has(c.id)));
-    ['汇总','标称','利用率','告警线','判定'].forEach(x=>add(head,'span',x));
+    ['汇总','物理峰值','利用率','告警线','判定'].forEach(x=>add(head,'span',x));
     const mobile=add(grid,'div','','b-small');
     const mh=add(mobile,'div','','b-mrow b-head');
     ['GB/s',...titles.slice(0,4)].forEach(x=>add(mh,'span',x));
@@ -1004,7 +1042,7 @@ function buildBench(data){
       for(let i=0;i<4;i++)cell(mr,i,c.id);
     });
     const mini=add(mobile,'div','','b-compact b-head');
-    ['场景','汇总','标称','利用率','阈值','判定'].forEach(x=>add(mini,'span',x));
+    ['场景','汇总','物理峰值','利用率','阈值','判定'].forEach(x=>add(mini,'span',x));
     info.forEach(({v,cap,lim,status,verdict},i)=>{
       const full=add(desktop,'div','','b-row b-'+status);
       const small=add(mobile,'div','','b-compact b-'+status);
@@ -1057,20 +1095,23 @@ function buildBench(data){
 }
 
 function render(data){
+  for(const c of data.cards){
+    const raw=c.ports||[];
+    const saved=raw.length===16?['UNKNOWN',...raw.slice(0,8),'UNKNOWN',...raw.slice(8)]:raw;
+    const states=labels.map((p,i)=>c.links?.[p]?.status||saved[i]||'UNKNOWN');
+    Object.defineProperty(c,'interfaces',{value:states,configurable:true});
+  }
   buildBench(data);
   current=data;
   const bjTime=v=>new Date(v).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'});
-  $('peak-note').textContent='主机口测于 '+bjTime(data.hostPeakTime)+'，机内 Mesh 补测结束于 '+bjTime(data.meshPeakTime)+'（北京时间）。28 对链路逐对分方向测试。每个方向在两端各采集两次 200 ms 窗口，取本端峰值。TX、RX 分开测量，不代表持续吞吐。设备标称值按 Gbps ÷ 8 折算。红叉表示链路未连通。黄色标签为降宽后的当前单向速率。';
+  $('peak-note').textContent='主机口测于 '+bjTime(data.hostPeakTime)+'，机内 Mesh 补测结束于 '+bjTime(data.meshPeakTime)+'（北京时间）。28 对链路逐对分方向测试。每个方向在两端各采集两次 200 ms 窗口，取本端峰值。TX、RX 分开测量，不代表持续吞吐。UB 单口按 x4 物理峰值 56 GB/s 展示。红叉表示链路未连通。黄色标签为降宽后的当前单向速率。';
   const cards=data.cards;
-  // Mark unread zero ports as unknown when the server still uses 16 readings.
-  for(const c of cards) if(c.ports.length===16)
-    c.ports=['UNKNOWN',...c.ports.slice(0,8),'UNKNOWN',...c.ports.slice(8)];
   $('name').textContent=data.host.name;
   $('meta').textContent=[data.model,cards.length+' × '+data.chip,'主板 '+data.board].join('   ·   ');
   $('stamp').textContent=(snapshot?'离线快照':'采集完成')+' · '+new Date(data.finished).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'})+' 北京时间';
   $('stats').replaceChildren();
   metric('估算空闲','NPU',cards.map(c=>c.state),'idle','busy','i');
-  names.forEach((name,k)=>metric(name,'UP',cards.flatMap(c=>c.ports.filter((_,i)=>portGroup(i)===k)),'UP','DOWN','u'));
+  names.forEach((name,k)=>metric(name,'UP',cards.flatMap(c=>c.interfaces.filter((_,i)=>portGroup(i)===k)),'UP','DOWN','u'));
   $('matrix').replaceChildren();
   $('npu-tabs').replaceChildren();
   $('inspect-card').replaceChildren();
@@ -1097,18 +1138,25 @@ function render(data){
     const state=add(tr,'td',states[c.state],c.state);
     state.title='健康状态 '+c.health;
     add(tr,'td',percent(c.util)); add(tr,'td',percent(c.free));
-    c.ports.forEach((s,i)=>{
-      const button=add(add(tr,'td',''),'button',symbol[s],'pt '+s);
-      bindPort(button,c,i,true);
-    });
+    for(let i=0;i<18;i++){
+      const cell=add(tr,'td','');
+      const slot=i===17?add(cell,'div','','eth-split'):cell;
+      for(const j of i===17?[17,18]:[i]){
+        const state=c.interfaces[j];
+        const button=add(slot,'button',symbol[state],'pt '+state);
+        bindPort(button,c,j,true);
+      }
+    }
   }
-  const focus=cards.find(c=>c.id===selectedId)||cards.find(c=>c.ports.includes('DOWN'))||cards[5];
-  showChip(focus,focus.ports.includes('DOWN')?focus.ports.indexOf('DOWN'):labels.indexOf('1/5'));
-  const unknown=cards.flatMap(c=>c.ports).filter(s=>s==='UNKNOWN').length;
-  message(unknown?unknown+' 个端口未返回有效结果，请检查 hccn_tool、timeout 及权限。':'',!!unknown);
+  const focus=cards.find(c=>c.id===selectedId)||cards.find(c=>c.interfaces.includes('DOWN'))||cards[5];
+  showChip(focus,focus.interfaces.includes('DOWN')?focus.interfaces.indexOf('DOWN'):labels.indexOf('1/5'));
+  const unknown=cards.flatMap(c=>c.interfaces).filter(s=>s==='UNKNOWN').length;
+  message(unknown?unknown+' 个接口未返回有效结果，请检查 hccn_tool、timeout 及权限。':'',!!unknown);
   $('report').hidden=false;
 }
-labels.forEach(name=>add($('ports'),'th',name));
+labels.slice(0,17).forEach(name=>add($('ports'),'th',name));
+const ethHeader=add(add($('ports'),'th',''),'div','','eth-split');
+for(const p of labels.slice(17))add(ethHeader,'span','ETH '+p);
 
 try { render(snapshot); } catch (e) { message(e.message, true); throw e; }
 </script>
