@@ -92,31 +92,43 @@
 <!-- kv:start --><div id="kv-guide">
 <style>
 #kv-guide{--ink:#153954;--line:#cfdee8;--kv:#007b73;--pale:#e3f6f2;overflow-wrap:anywhere}
-#kv-guide .demo{margin:18px 0 10px;border:1px solid #cbdce7;border-radius:12px;background:#f7fafc;overflow:hidden}
-#kv-guide .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
-#kv-guide button{font-size:14px;color:#254867;line-height:1.5;transition:background-color .15s}
-#kv-guide .routes button{border:1px solid #cadbe5;border-radius:8px;padding:9px 12px;text-align:left}
-#kv-guide .routes b{display:block;font-size:16px}
-#kv-guide .routes span{font-size:13px}
-#kv-guide button:hover{background:#eef6fa}
-#kv-guide .routes button[aria-pressed=true]{border-color:var(--kv);box-shadow:inset 0 0 0 1px var(--kv);background:var(--pale);color:var(--kv)}
-#kv-guide #kv-map{display:block;width:100%;min-width:0;background:radial-gradient(#d5e4ef .85px,transparent .9px) 0 0/14px 14px}
-#kv-map text{font:600 14px "Microsoft YaHei",sans-serif;fill:#254666}
-#kv-map .machine{font-size:17px;fill:#163b5f}
-#kv-map .small{font-size:12.5px;fill:#4e6c85}
-#kv-map .bright{fill:white}
-#kv-map .signal{fill:var(--kv)}
-#kv-guide .keys,#kv-guide .play,#kv-guide .state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px}
-#kv-guide .keys{font-size:13px;color:#48637a;margin:8px 16px 12px}
-#kv-guide .keys i{display:inline-block;vertical-align:middle;margin-right:6px;background:currentColor;width:17px;height:3px}
-#kv-guide .keys .kvpiece{width:10px;height:10px;border:1px solid #996015;border-radius:3px;background:#ffbc4e}
-#kv-guide .play{padding:10px 16px;border-top:1px solid #d6e4eb;background:white}
-#kv-guide .play button{min-width:65px}
-#kv-guide .play input{flex:1;min-width:80px;accent-color:var(--kv);cursor:pointer}
-#kv-guide .play output{min-width:125px;text-align:right;font-size:13px;color:#36546c}
-#kv-guide .state{padding:14px 18px 0;border-top:1px solid #d6e4eb}
-#kv-guide .state strong{font-size:17px;color:var(--kv)}
-#kv-guide .desc{padding:0 18px 14px;margin:5px 0 0}
+#kv-guide .demo{margin:18px 0 10px;border:1px solid #cbdce7;border-radius:12px;background:#fff;overflow:hidden}
+
+#kv-transfer{color:#15365c;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;padding:14px}
+#kv-transfer .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#kv-transfer button,#kv-transfer select{font:13px/1.5 "Microsoft YaHei",sans-serif;border:1px solid #c2d5ee;border-radius:5px;color:#173b69;background:white;padding:5px 10px;cursor:pointer}
+#kv-transfer .bar button:hover{border-color:#265ec5}
+#kv-transfer button[aria-pressed=true]{background:#2457bb;color:#fff;border-color:#2457bb}
+#kv-transfer .right{margin-left:auto}
+#kv-transfer .title{font-size:17px;font-weight:700}
+#kv-transfer .idx{font:700 13px Consolas;color:#235bc0;margin-right:8px}
+#kv-base{background-color:#f9fbfe;background-image:radial-gradient(#d7e4f7 .8px,transparent .9px);background-size:15px 15px;border:1px solid #d6e2f2;border-radius:8px;overflow:auto}
+#kv-map{width:100%;min-width:0;display:block}
+
+#kv-map g[role=button]:hover .tpbox,#kv-map g[role=button]:focus-visible .tpbox{stroke:#1749be;stroke-width:3}
+#kv-map g[role=button]:hover .arc,#kv-map g[role=button]:focus-visible .arc{stroke:#134bc5;stroke-width:4}
+#kv-transfer.full #kv-map{min-width:1536px}
+#kv-transfer:fullscreen{overflow:auto;background:#fff}
+#kv-transfer .flow{padding:10px 14px;border:1px solid #d5e3f4;background:#f1f6fc;border-radius:7px;margin:8px 0}
+#kv-transfer .flow b{font-size:16px}
+#kv-transfer .flow small{display:block;font-size:13px}
+#kv-transfer #kv-stat{font-size:14px;margin:9px 0 3px}
+#kv-transfer .legend-line{font-size:13px;color:#405c76;margin:6px 0}
+#kv-transfer .legend-line b{color:#ac4b0f}
+#kv-transfer .switch{display:flex;align-items:center;gap:5px;cursor:pointer}
+#kv-transfer .switch input{accent-color:#2253aa}
+#kv-transfer #kv-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#kv-transfer .toproute{border-bottom:1px solid #d4e1f2;padding-bottom:10px}
+@media(min-width:1201px){#case #gva{width:min(1400px,calc(100vw - 66px));position:relative;left:50%;transform:translateX(-50%)}}
+#kv-guide #kv-transfer{background:white}
+#kv-transfer .bar button:focus-visible{outline:3px solid #c67b19}
+#kv-transfer #kv-ports{color:#174d86;font-size:13px}
+#kv-transfer .routes{display:flex;gap:6px;flex-wrap:wrap}
+#kv-transfer #kv-index{font-size:13px}
+#kv-guide .proof{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#kv-guide .proof div{background:#eef6f8;border-radius:8px;padding:12px 16px}
+#kv-guide .proof b{display:block;color:#006960}
+@media(max-width:800px){#kv-guide #kv-transfer{padding:8px}#kv-transfer .right{margin-left:0}#kv-transfer .bar{gap:5px}#kv-transfer .bar button{padding:5px 7px}#kv-guide .proof{grid-template-columns:1fr}#kv-transfer .flow b{font-size:14px}}
 #kv-guide .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 0}
 #kv-guide .steps div{border-top:3px solid #96b9c8;padding:10px 2px 0}
 #kv-guide .steps b{display:block;color:#17665f}
@@ -132,38 +144,34 @@
 @media(max-width:760px){
 #kv-guide .steps{grid-template-columns:1fr;gap:6px}
 #kv-guide .steps div{border:0;padding:0}
-#kv-guide .routes{gap:4px;padding:7px}
-#kv-guide .routes button{padding:8px 1px;text-align:center}
-#kv-guide .routes b{font-size:14px}
-#kv-guide .routes span{font-size:12px}
-#kv-guide .play{gap:7px;padding:9px}
-#kv-guide .play output{flex-basis:100%;text-align:center}
-#kv-guide .state,#kv-guide .desc{padding-left:11px;padding-right:11px}
-#kv-guide .state strong{font-size:15px}
-#kv-guide .keys{gap:6px 12px;margin:8px}
 #kv-guide .timegrid{grid-template-columns:5em minmax(0,1fr);font-size:12px}
 }
 </style>
-<p><b>缓存命中说明能找到 KV，回载耗时还取决于这份 KV 存在哪里。</b> 本次 4 台机器共 32 个 rank，每个 rank 注册 32 GiB 的地址窗口，合计 1 TiB。一个 worker 生成的 KV 可以放在共享池中其他 rank 提供的空间。</p>
+<p><b>缓存命中说明能找到 KV，回载耗时还取决于这份 KV 存在哪里。</b> 本次 4 台机器共 32 个 rank，每个 worker 向 MemCache 注册 32 GiB 的主机 DRAM，合计 1 TiB。B 组回载的终点是消费卡的 NPU HBM。一个 worker 生成的 KV 可以放在共享池中其他 rank 提供的空间。</p>
 <div class="steps">
 <div><b>① 查 Key，确认命中</b>同一段前缀、同一模型分片对应的 Key 命中后，可以复用已计算的 KV。</div>
 <div><b>② 查 GVA，定位来源</b>全局虚拟地址（GVA）落在哪个注册窗口，就由哪个池 rank 提供该段数据。下文称它为 owner。</div>
 <div><b>③ 回载到消费卡</b>按源、目标 rank 组织搬运。当前层计算需要的片段全部就绪后，才能使用这份 KV。</div>
 </div>
-<div class="headrow"><h3>固定 129 的 NPU 0 读取同一份 KV，切换它的存放位置</h3><a href="#kv-data">跳到实测分布 ↓</a></div>
-<div class="demo" id="kv-transfer">
-<div class="routes" role="group" aria-label="选择 KV 片段的来源">
-<button type="button" aria-pressed="true"><b>① 本 rank</b><span>129 · NPU 0</span></button>
-<button type="button" aria-pressed="false"><b>② 同机跨卡</b><span>129 · NPU 3</span></button>
-<button type="button" aria-pressed="false"><b>③ 跨机</b><span>128 · NPU 0</span></button>
+<div id="kv-transfer" class="demo">
+<div class="bar toproute"><div class="routes" role="group" aria-label="回载场景">
+<button type="button" aria-pressed="true">三种循环</button>
+<button type="button">① 本 rank</button><button type="button">② 同机其他 rank</button><button type="button">③ 跨机</button></div>
+<select id="kv-pair" aria-label="演示机组"><option value="128">128 → 129 组</option><option value="126">126 → 127 组</option></select>
+<label class="switch"><input id="kv-hccs" type="checkbox">跨插槽示意 · HCCS</label>
+<button type="button" id="kv-freeze" class="right">暂停动画</button></div>
+<div class="bar"><span class="title"><span class="idx">01B</span> 双路 CPU 与机内 Mesh 拓扑</span><button class="right" id="kv-peak" type="button" aria-pressed="true">峰值带宽</button><button id="kv-port" type="button" aria-pressed="false">Mesh 端口</button><button id="kv-size" type="button" aria-pressed="false">放大查看</button><button id="kv-export" type="button">下载当前 SVG</button><a href="https://cocobronie2333-dot.github.io/npu-test-results/reports/a5-126-127-128-129-20261219.html#meshbox" id="kv-index" target="_blank" rel="noopener">端口矩阵 ↗</a></div>
+<div class="bar"><div id="kv-tabs" role="group" aria-label="消费端 NPU"></div><span class="right" id="kv-ports">选择连线查看两端端口</span></div>
+<div class="flow"><b id="kv-path"></b><small id="kv-explain"></small></div>
+<div id="kv-base"></div>
+<div class="legend-line"><b>● 橙色圆点沿 KV 回载方向移动</b>　源框标出主机 DRAM，终点为消费卡 HBM。中间连线按拓扑示意，动画时长不代表实测时延。</div>
+<p id="kv-stat"></p>
+<div class="note">R1 B4 验证期按读取进程与 GVA 窗口统计。选定路径只展示一个 owner，分类合计包含该类别下全部 owner。原图红框内的 3000.61 和 1202.10 GB/s 为 8 对 HCCL 同时收发合计，不能替代 KV 回载带宽。</div>
 </div>
-<svg id="kv-map" role="img" aria-label="双机 KV 回载路径示意"></svg>
-<div class="keys"><span><i class="kvpiece"></i>KV 片段</span><span><i style="color:#20559a"></i>目标 HBM</span><span><i style="color:#14887d"></i>机内 Mesh</span><span><i style="color:#7851b6"></i>跨机 UB 示意</span><span>动画速度与实测带宽无关</span></div>
-<div class="play"><button type="button" id="kv-play">暂停</button><button type="button" id="kv-again">重播</button><input type="range" id="kv-seek" aria-label="KV 回载演示进度" min="0" max="1000" value="0"><output id="kv-status">已就绪 0 / 4</output></div>
-<div aria-live="polite"><div class="state"><strong id="kv-title"></strong></div><p class="desc" id="kv-desc"></p></div>
-</div>
-<p class="note">按所给 128、129 双机巡检图重绘，保留每机 8 卡的相对位置、机内 Mesh 和跨机 UB，省略 CPU、ETH 与巡检告警。图中橙色包从池端流向消费卡，表示回载的数据方向。池端按所属 worker 标在对应卡旁，实际存储介质、物理端口和路由需单独确认。巡检带宽不能直接用作 MemFabric GET 速度。</p>
-<p class="call"><b>三个编号要分开看。</b> 图中 129 的 NPU 0 是本机卡号，对应模型 rank 24。下方统计的模型 rank 0 是另一个 worker，下午它在 MemCache 中的编号为 MMC rank 29。“本 rank”要比较读取方与 owner 在同一套池编号下是否相同。</p>
+<div class="proof"><div><b>已确认 · 源、目的和传输协议</b>两轮配置中的外池 HBM 容量为 0。凌晨 B4 与下午 R1 B1、B4 均核对到 32 个 HOST 窗口。R1 四机的 32 个 worker 初始化日志均记录 device_urma 选择 UBC_CTP。动画展示 READ 返回的 KV 数据方向。</div>
+<div><b>示意 · CPU 插槽和物理路由</b>原图蓝线是 CPU 亲和关系。默认按亲和插槽画 DRAM。勾选跨插槽后，演示从另一侧 DRAM 经 HCCS 取数的假设。128、129 的映射记录没有给出逐页 NUMA 归属，HCCS 标记为未测，Mesh 和出框 UB 也缺少逐次传输的端口轨迹。</div></div>
+<p>图中按原巡检图的 NPU 0 视角起播，选择其他卡会切换目标。经过来源 NPU 的图标只表示相应通信端点。源码中的已注册 READ 描述符直接指定远端源地址和本地目的地址，没有要求先把 KV 完整写入来源卡 HBM。ETH 成员口保留作拓扑参照。</p>
+<p class="call"><b>三个编号要分开看。</b> 默认视图中 129 的 NPU 0 是本机卡号，对应模型 rank 24。下方统计的模型 rank 0 是另一个 worker，下午它在 MemCache 中的编号为 MMC rank 29。“本 rank”要比较读取方与 owner 在同一套池编号下是否相同。</p>
 <h3>为什么同一段前缀重跑，位置可能改变？</h3>
 <p>第一次写入时，MetaService 为新对象分配存储位置。重新建池并写入相同的 Key，分配策略、各 rank 剩余容量以及并发写入顺序都可能改变结果。复用同一个池里尚未被驱逐的对象，通常仍会读到原位置。仅重启推理进程并不意味着对象一定重新分配。</p>
 <div class="wrap"><table><thead><tr><th>示例 · 每片 1 MiB</th><th>Key A</th><th>Key B</th><th>Key C</th><th>Key D</th><th>跨机字节占比</th></tr></thead>
@@ -185,106 +193,221 @@
 <details class="soft"><summary>对照源码看一次 BatchCopy 如何拆分、提交和等待</summary>
 <ol class="list refs">
 <li><code>mmc_configuration.cpp · 1121</code> 支持 random、arrange 和 local_first。MetaService 与请求侧共同影响策略，本次实际生效值未由这段代码确认。</li>
-<li><code>mmc_client_default.cpp · 1985</code> 中的 BatchDataOperation 根据数据总量和片段数决定直接调用 BatchDataGet 或切片并发。一次上层调用可以产生多个底层任务。</li>
-<li><code>hybm_data_op_device_urma.cpp · 909、576</code> 仅含本地组时进入 CopyMultiRankLocal。本地异步路径逐段调用 MemcpyAsync，再同步对应 stream。</li>
+<li><code>kv_transfer.py · 1153</code> 逐层加载将 GVA、目标地址和长度传给批拷贝，方向值 1 对应 <code>SMEMB_COPY_G2L</code>。<code>mmc-local.conf</code> 指定 dram.size = 32GB、hbm.size = 0GB，注册记录为 memType: HOST，长度 34,359,738,368 字节。</li><li><code>mmc_client_default.cpp · 1985</code> 中的 BatchDataOperation 根据数据总量和片段数决定直接调用 BatchDataGet 或切片并发。这里的 MEDIA_HBM 指本地目标。<code>mmc_bm_proxy.cpp · 424</code> 和 <code>smem_bm_entry.cpp · 457、511</code> 将 HOST GVA 到本地设备的拷贝解析为 HYBM_GLOBAL_HOST_TO_LOCAL_DEVICE。一次上层调用可以产生多个底层任务。</li>
+<li><code>hybm_data_op_device_urma.cpp · 909、576</code> 仅含本地组时进入 CopyMultiRankLocal。本地 H2D 路径先尝试逐段调用 MemcpyAsync，再同步对应 stream。</li>
 <li><code>hybm_data_op_device_urma.cpp · 710、762</code> 混合批次按最大描述符数切片。每片先用 TransferRemoteBatchAsync 提交远端组，再处理本地和未注册组，最后用 SynchronizeRanks 等待相应 rank。远端任务可在 profiling 中表现为 HybmBatchTransfer 等操作，本地与远端耗时可能重叠。</li>
-</ol><div class="note">依据本地源码解释机制，未逐版本核对运行二进制。逻辑片段数、实际 URMA 描述符数和链路流量需要分别测量。</div></details>
-</div>
-<script>
+<li><code>device_urma_transport_manager.cpp · 2612、2662、2977</code> 本地 rank 是目标时，已注册组生成 HCOMM_TRANSFER_TYPE_READ 描述符。两个远端场景使用相同的读操作。实际链路取决于拓扑与通道选择，未注册组另行处理。</li></ol><div class="note">依据本地源码解释机制，未逐版本核对运行二进制。逻辑片段数、实际 URMA 描述符数和链路流量需要分别测量。</div></details>
+</div><script>
 (()=>{
 const $=id=>document.getElementById('kv-'+id);
-const root=$('transfer'),map=$('map'),modes=[...root.querySelectorAll('.routes button')];
-const choices=[
-['#00766e','#e3f6f2','129 · NPU 0 所属池 → 本卡 HBM','读取方与 owner 相同。本地异步路径可用 MemcpyAsync 将 KV 复制进本卡的回载缓冲区。仍有读写开销，但无需向其他 rank 取数。'],
-['#096ba2','#e3f3fd','129 · NPU 3 所属池 → 129 · NPU 0 HBM','两端在同一台机器，owner 和读取方却是不同的 rank。数据从同机另一个 rank 回到 NPU 0，属于远端组，可能用到机内互联。'],
-['#7146ad','#f1eafe','128 · NPU 0 所属池 → 129 · NPU 0 HBM','两张卡的本机编号都叫 0，但位于不同机器。远端组需跨机取回 KV，链路拥塞、远端访问压力和批次中最晚完成的片段都可能推迟就绪。']
-];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let mode=0,phase=0,playing=!reduce.matches,visible=false,frame=0,prev=0,route,len,dots,slots;
-const coords=[[66,124],[161,70],[289,70],[384,124],[384,228],[289,274],[161,274],[66,228]];
-function draw(){
- const narrow=root.clientWidth<730,w=narrow?450:1060,h=narrow?694:320;
- const rx=narrow?0:610,ry=narrow?374:0;
- const nodes=[coords,coords.map(([x,y])=>[rx+450-x,ry+y])];
- const [color,bg,title,desc]=choices[mode];
- root.style.setProperty('--kv',color);root.style.setProperty('--pale',bg);
- $('title').textContent=title;$('desc').textContent=desc;
- modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
- map.setAttribute('viewBox','0 0 '+w+' '+h);map.setAttribute('aria-label',title);
- const label=(x,y,t,c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="middle">'+t+'</text>';
- const rect=(x,y,width,height,fill,stroke='none',r=7,sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
- let svg='<defs><marker id="kv-tip" markerWidth="4.5" markerHeight="4.5" refX="4" refY="2.25" orient="auto"><path d="M0 0L4.5 2.25L0 4.5Z" fill="'+color+'"/></marker></defs>',cards='';
- nodes.forEach((points,j)=>{
-   const x=j?rx:0,y=j?ry:0,dim=!j&&mode!==2;
-   svg+='<g opacity="'+(dim ? .55 : 1)+'">'+rect(x+4,y+4,442,311,'#ffffff99','#bdd3e2',12)+label(x+85,y+30,(128+j)+' · 950PR','machine')+label(x+357,y+29,j?'消费端 · 8 卡':'共享池 · 8 卡','small');
-   for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)svg+='<path d="M'+points[a].join(' ')+' L'+points[b].join(' ')+'" stroke="#91c4c8" opacity=".58" stroke-width="1.2"/>';
-   svg+='</g>';
-   cards+='<g opacity="'+(dim ? .6 : 1)+'">';
-   points.forEach(([cx,cy],i)=>{
-     const dest=j===1&&i===0,src=mode===2?j===0&&i===0:mode===1?j===1&&i===3:dest;
-     if(dest){
-       cards+=rect(cx-55,cy-34,110,68,'#174c8e','#123e75',9)+label(cx,cy-14,'NPU 0','bright')+label(cx,cy+5,'目标 HBM','bright');
-       for(let k=0;k<4;k++)cards+='<rect class="kv-slot" x="'+(cx-40+21*k)+'" y="'+(cy+14)+'" width="17" height="10" rx="2" fill="#668cbc"/>';
-     }else if(src){
-       cards+=rect(cx-52,cy-27,104,54,bg,color,8,2)+label(cx,cy-4,'NPU '+i,'signal')+label(cx,cy+15,'KV 来源','signal');
-     }else cards+=rect(cx-39,cy-17,78,34,'#ffffff','#9ebcd2',7)+label(cx,cy+5,'NPU '+i);
-   });
-   cards+='</g>';
- });
- let dy=ry+124,dx=rx+384;
- const cross=narrow?'M119 124 Q139 124 139 150 Q139 176 166 176 H202 Q225 176 225 199 V527 Q225 550 248 550 H283 Q310 550 310 524 Q310 498 326 498':'M119 124 Q142 124 142 151 Q142 178 175 178 H883 Q918 178 918 151 Q918 124 936 124';
- const uby=narrow?347:178;
- if(mode!==2)svg+='<path d="'+(narrow?'M225 320 V374':'M450 178 H610')+'" fill="none" stroke="#aa93d2" stroke-dasharray="5 5" stroke-width="1.7" opacity=".75"/>';
- const ubLabel=mode===2?'128 → 129':'仅 129 机内';
- if(narrow) svg+=label(126,uby+5,ubLabel,'machine')+label(310,uby+5,mode===2?'跨机 UB':'未跨机','small');
- else svg+=label(530,129,ubLabel,'machine')+label(530,152,mode===2?'跨机 UB':'未使用跨机 UB','small')+label(530,210,'逻辑路径','small');
- if(mode===0){
-   cards+=rect(rx+141,ry+142,124,42,bg,color,7,2)+label(rx+203,ry+168,'本 rank 的 KV','signal');
+// Adapted from section 01B of the four-host report, Git blob 463f1167.
+const {D,E,prMeans,rates,means}={"D":{"126":{"mesh":[[0,"1/7",1,"1/7",51.16899,51.07605],[1,"1/7",0,"1/7",51.07605,51.06407],[0,"1/6",2,"1/6",51.15599,51.15423],[2,"1/6",0,"1/6",51.18105,51.17472],[0,"1/5",3,"1/5",51.48741,51.48493],[3,"1/5",0,"1/5",50.849,50.85007],[0,"1/4",4,"1/4",51.12703,51.1833],[4,"1/4",0,"1/4",51.05938,51.07418],[0,"1/3",5,"1/4",51.11156,51.11925],[5,"1/4",0,"1/3",51.09026,51.08856],[0,"1/2",6,"1/4",51.15658,51.15648],[6,"1/4",0,"1/2",51.15643,51.16745],[0,"1/1",7,"1/4",51.39219,51.40377],[7,"1/4",0,"1/1",51.0795,51.08421],[1,"1/5",2,"1/5",51.11786,51.0252],[2,"1/5",1,"1/5",51.13567,51.13611],[1,"1/6",3,"1/6",51.4576,51.45994],[3,"1/6",1,"1/6",51.15282,51.16926],[1,"1/4",4,"1/3",51.19993,51.19991],[4,"1/3",1,"1/4",51.08849,51.07321],[1,"1/3",5,"1/3",51.12885,51.13895],[5,"1/3",1,"1/3",51.0955,51.11898],[1,"1/2",6,"1/3",51.18717,51.19019],[6,"1/3",1,"1/2",51.08707,51.08597],[1,"1/1",7,"1/3",51.40787,51.39862],[7,"1/3",1,"1/1",51.08719,51.08719],[2,"1/7",3,"1/7",51.46879,51.46494],[3,"1/7",2,"1/7",51.14103,51.12261],[2,"1/4",4,"1/2",50.97698,50.98085],[4,"1/2",2,"1/4",50.96725,50.9897],[2,"1/3",5,"1/2",51.1068,51.10035],[5,"1/2",2,"1/3",51.12961,51.11418],[2,"1/2",6,"1/2",51.16625,51.15366],[6,"1/2",2,"1/2",51.12146,51.11799],[2,"1/1",7,"1/2",51.31718,51.31716],[7,"1/2",2,"1/1",51.04275,51.03432],[3,"1/4",4,"1/1",51.13976,51.14851],[4,"1/1",3,"1/4",51.22227,51.23005],[3,"1/3",5,"1/1",51.19755,51.16755],[5,"1/1",3,"1/3",51.34407,51.35815],[3,"1/2",6,"1/1",51.0821,51.08334],[6,"1/1",3,"1/2",51.35702,51.373],[3,"1/1",7,"1/1",51.39137,51.39599],[7,"1/1",3,"1/1",51.31065,51.29681],[4,"1/7",5,"1/7",51.16465,51.17844],[5,"1/7",4,"1/7",50.80811,50.77793],[4,"1/6",6,"1/6",51.09381,51.07555],[6,"1/6",4,"1/6",51.07395,51.06623],[4,"1/5",7,"1/5",51.44167,51.35622],[7,"1/5",4,"1/5",51.05433,50.98879],[5,"1/5",6,"1/5",51.05831,51.06689],[6,"1/5",5,"1/5",51.09247,51.09728],[5,"1/6",7,"1/6",51.40574,51.39776],[7,"1/6",5,"1/6",51.09066,51.08967],[6,"1/7",7,"1/7",51.37957,51.39275],[7,"1/7",6,"1/7",51.0676,51.06682]]},"127":{"mesh":[[0,"1/7",1,"1/7",51.15515,51.14613],[1,"1/7",0,"1/7",51.17186,51.17369],[0,"1/6",2,"1/6",51.12045,51.11912],[2,"1/6",0,"1/6",51.18124,51.18042],[0,"1/5",3,"1/5",51.47085,51.48426],[3,"1/5",0,"1/5",51.17844,51.17083],[0,"1/4",4,"1/4",51.12827,51.12547],[4,"1/4",0,"1/4",50.96369,51.13329],[0,"1/3",5,"1/4",51.16926,51.18168],[5,"1/4",0,"1/3",51.15963,51.15398],[0,"1/2",6,"1/4",51.07847,51.07994],[6,"1/4",0,"1/2",51.04357,51.03466],[0,"1/1",7,"1/4",51.36267,51.36251],[7,"1/4",0,"1/1",51.08534,51.09344],[1,"1/5",2,"1/5",51.05312,51.05049],[2,"1/5",1,"1/5",51.1256,51.12038],[1,"1/6",3,"1/6",51.45531,51.4476],[3,"1/6",1,"1/6",51.18065,51.13098],[1,"1/4",4,"1/3",51.09735,51.09743],[4,"1/3",1,"1/4",51.08538,51.08326],[1,"1/3",5,"1/3",51.00605,51.00092],[5,"1/3",1,"1/3",51.13789,51.15183],[1,"1/2",6,"1/3",51.08503,51.12352],[6,"1/3",1,"1/2",51.14754,51.1562],[1,"1/1",7,"1/3",51.3114,51.31742],[7,"1/3",1,"1/1",51.13674,51.14922],[2,"1/7",3,"1/7",51.44234,51.43936],[3,"1/7",2,"1/7",50.96775,51.10033],[2,"1/4",4,"1/2",51.10931,51.09259],[4,"1/2",2,"1/4",51.0618,51.061],[2,"1/3",5,"1/2",51.16728,51.17962],[5,"1/2",2,"1/3",51.0828,51.08944],[2,"1/2",6,"1/2",51.17102,51.13449],[6,"1/2",2,"1/2",51.06045,51.08761],[2,"1/1",7,"1/2",51.33652,51.33385],[7,"1/2",2,"1/1",51.04193,51.03054],[3,"1/4",4,"1/1",51.06619,51.08086],[4,"1/1",3,"1/4",51.3549,51.35492],[3,"1/3",5,"1/1",51.15864,51.15339],[5,"1/1",3,"1/3",51.23066,51.23869],[3,"1/2",6,"1/1",51.17064,51.16743],[6,"1/1",3,"1/2",51.36328,51.34628],[3,"1/1",7,"1/1",51.33345,51.33064],[7,"1/1",3,"1/1",51.28084,51.3044],[4,"1/7",5,"1/7",51.11937,51.11765],[5,"1/7",4,"1/7",51.07311,51.05833],[4,"1/6",6,"1/6",51.07243,51.05246],[6,"1/6",4,"1/6",51.08255,51.06651],[4,"1/5",7,"1/5",51.40711,51.40417],[7,"1/5",4,"1/5",51.15755,51.15625],[5,"1/5",6,"1/5",51.08692,51.08837],[6,"1/5",5,"1/5",51.11177,51.11349],[5,"1/6",7,"1/6",51.37371,51.38958],[7,"1/6",5,"1/6",51.11837,51.07712],[6,"1/7",7,"1/7",51.40181,51.39481],[7,"1/7",6,"1/7",50.93569,51.04471]],"rows":{"3":[[34.8431695805489,43.08353105345461,50.1471902523385,50.1471902523385,33.43050039878431,42.3771603259483,50.1471902523385,50.1471902523385]],"4":[0,0,50]}},"128":{"mesh":[[0,"1/7",1,"1/7",41.61545,41.6386],[1,"1/7",0,"1/7",41.79501,41.79276],[0,"1/6",2,"1/6",41.79949,41.79359],[2,"1/6",0,"1/6",41.71516,41.71616],[0,"1/5",3,"1/5",51.44241,51.43782],[3,"1/5",0,"1/5",42.60109,42.59562],[0,"1/4",4,"1/4",42.67988,42.67715],[4,"1/4",0,"1/4",42.56393,42.57099],[0,"1/3",5,"1/4",42.35088,42.34659],[5,"1/4",0,"1/3",42.42556,42.42958],[0,"1/2",6,"1/4",42.36267,42.34472],[6,"1/4",0,"1/2",42.48928,42.46761],[0,"1/1",7,"1/4",51.36488,51.36137],[7,"1/4",0,"1/1",42.46651,42.47374],[1,"1/5",2,"1/5",42.50237,42.50263],[2,"1/5",1,"1/5",42.54669,42.54963],[1,"1/6",3,"1/6",51.31371,51.29778],[3,"1/6",1,"1/6",41.71637,41.72535],[1,"1/4",4,"1/3",42.54856,42.57116],[4,"1/3",1,"1/4",42.20703,42.21012],[1,"1/3",5,"1/3",42.18706,42.1841],[5,"1/3",1,"1/3",42.209,42.20699],[1,"1/2",6,"1/3",42.24234,42.23818],[6,"1/3",1,"1/2",42.13499,42.13423],[1,"1/1",7,"1/3",51.31815,51.3409],[7,"1/3",1,"1/1",42.2538,42.23623],[2,"1/7",3,"1/7",51.36515,51.37943],[3,"1/7",2,"1/7",41.70391,41.70849],[2,"1/4",4,"1/2",42.49578,42.46349],[4,"1/2",2,"1/4",42.15708,42.16551],[2,"1/3",5,"1/2",42.24457,42.24081],[5,"1/2",2,"1/3",42.22023,42.23618],[2,"1/2",6,"1/2",42.23925,42.24623],[6,"1/2",2,"1/2",42.16433,42.14357],[2,"1/1",7,"1/2",51.23867,51.3456],[7,"1/2",2,"1/1",42.15271,42.1471],[3,"1/4",4,"1/1",42.53784,42.54499],[4,"1/1",3,"1/4",51.36887,51.36192],[3,"1/3",5,"1/1",42.27041,42.27318],[5,"1/1",3,"1/3",51.33919,51.33245],[3,"1/2",6,"1/1",42.225,42.23438],[6,"1/1",3,"1/2",51.1894,51.20529],[3,"1/1",7,"1/1",51.29906,51.34262],[7,"1/1",3,"1/1",51.29436,51.28727],[4,"1/7",5,"1/7",41.74129,41.73954],[5,"1/7",4,"1/7",41.68566,41.68507],[4,"1/6",6,"1/6",41.76548,41.75064],[6,"1/6",4,"1/6",41.75467,41.74667],[4,"1/5",7,"1/5",51.38636,51.34668],[7,"1/5",4,"1/5",42.49611,42.50027],[5,"1/5",6,"1/5",42.56735,42.57593],[6,"1/5",5,"1/5",42.54274,42.53115],[5,"1/6",7,"1/6",51.45296,51.44138],[7,"1/6",5,"1/6",41.69275,41.71469],[6,"1/7",7,"1/7",51.40087,51.39627],[7,"1/7",6,"1/7",41.76577,41.76193]],"rows":{"3":[[37.42449377244014,44.485719012523184,50.13469920458962,50.13469920458962,35.07010685773262,44.48552723641848,50.13469920458962,50.13469920458962]],"4":[0,0,50]}},"129":{"mesh":[[0,"1/7",1,"1/7",42.4201,42.39811],[0,"1/6",2,"1/6",42.36046,42.35741],[0,"1/5",3,"1/5",51.48806,51.50665],[0,"1/4",4,"1/4",43.19925,43.1995],[0,"1/3",5,"1/4",42.80804,42.79547],[0,"1/2",6,"1/4",42.84229,42.84266],[0,"1/1",7,"1/4",51.38597,51.38651],[1,"1/7",0,"1/7",41.96291,41.97071],[1,"1/5",2,"1/5",42.83764,42.83918],[1,"1/6",3,"1/6",51.4607,51.46215],[1,"1/4",4,"1/3",42.47887,42.49693],[1,"1/3",5,"1/3",42.42931,42.42233],[1,"1/2",6,"1/3",42.42865,42.44129],[1,"1/1",7,"1/3",51.35157,51.3555],[2,"1/6",0,"1/6",41.76376,41.74992],[2,"1/5",1,"1/5",42.59874,42.59809],[2,"1/7",3,"1/7",51.47058,51.48277],[2,"1/4",4,"1/2",42.5779,42.57334],[2,"1/3",5,"1/2",42.28992,42.29372],[2,"1/2",6,"1/2",42.2757,42.27726],[2,"1/1",7,"1/2",51.32416,51.32637],[3,"1/5",0,"1/5",43.32355,43.28453],[3,"1/6",1,"1/6",43.54321,43.53548],[3,"1/7",2,"1/7",43.52627,43.53857],[3,"1/4",4,"1/1",43.35386,43.36456],[3,"1/3",5,"1/1",43.09698,43.09164],[3,"1/2",6,"1/1",43.04995,43.06458],[3,"1/1",7,"1/1",51.1775,51.19488],[4,"1/4",0,"1/4",42.7202,42.71883],[4,"1/3",1,"1/4",42.54383,42.54059],[4,"1/2",2,"1/4",42.50723,42.52617],[4,"1/1",3,"1/4",51.36541,51.37533],[4,"1/7",5,"1/7",41.96339,41.96146],[4,"1/6",6,"1/6",42.00182,42.00899],[4,"1/5",7,"1/5",51.4175,51.41783],[5,"1/4",0,"1/3",43.1118,43.10543],[5,"1/3",1,"1/3",42.85503,42.85463],[5,"1/2",2,"1/3",42.82293,42.82537],[5,"1/1",3,"1/3",51.41308,51.40846],[5,"1/7",4,"1/7",43.18693,43.18893],[5,"1/5",6,"1/5",43.14024,43.13026],[5,"1/6",7,"1/6",51.43036,51.43078],[6,"1/4",0,"1/2",42.47419,42.47551],[6,"1/3",1,"1/2",42.20913,42.20957],[6,"1/2",2,"1/2",42.26999,42.26286],[6,"1/1",3,"1/2",51.32376,51.32599],[6,"1/6",4,"1/6",41.76128,41.75432],[6,"1/5",5,"1/5",42.55806,42.56891],[6,"1/7",7,"1/7",51.42248,51.41365],[7,"1/4",0,"1/1",42.55062,42.54778],[7,"1/3",1,"1/1",42.25208,42.25214],[7,"1/2",2,"1/1",42.26917,42.26746],[7,"1/1",3,"1/1",51.35559,51.35181],[7,"1/5",4,"1/5",42.54919,42.55974],[7,"1/6",5,"1/6",41.7359,41.74015],[7,"1/7",6,"1/7",41.74128,41.73532]]}},"E":{"126":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"127":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"128":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"129":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]]},"prMeans":[[1267.0753254334854,883.2438972803876,1202.0991797196436],[180.14791547649838,179.2750384138284,308.1182265389614],[182.703773949059,183.54288187067127,320.30360322013286],[180.11417543503788,182.80064627315917,319.1889313777988],[179.31015602248692,178.01291956296154,315.37350394424055],[158.41535429189938,109.78293420273737,151.2249006999514],[161.26933487927008,111.5951769916591,152.38402217744564],[183.07530470405482,182.54351828896293,320.38498047176904],[181.51409833906754,178.90052303850572,317.5096272825702]],"rates":[[218.8269,216.06566666666666,219.0693,217.42426666666665,217.46450000000002,215.6463666666667,218.12800000000001,214.09033333333332],[216.6326,217.41033333333334,217.67693333333332,215.7722666666667,217.8838333333333,216.03846666666666,213.0207,216.50746666666666]],"means":[1746.6036923237205,1747.0367434636146,3000.608883825124]};
+const ids=[0,1,2,3,4,5,6,7],chip=h=>h<128?'950DT':'950PR',f=n=>n.toFixed(2),limits=[90,90,85,80,70,75];
+function status(h,i,p){
+ if(p==='1/8'||p==='1/9'){
+  if(h===126&&i===5&&p==='1/8'||h===128&&(i===7||i===6&&p==='1/9'))return 'bad';
+ }else if(p[0]==='0'&&p!=='0/0'){
+  if(h<128&&['0/7','0/8'].includes(p))return 'bad';
+  if(h===128&&[4,5].includes(i)&&['0/5','0/6'].includes(p)||h===129&&[0,1].includes(i)&&['0/7','0/8'].includes(p))return 'warn'
  }
- const path=mode===0?'M'+(rx+266)+' '+(ry+163)+' C'+(rx+300)+' '+(ry+163)+' '+(rx+295)+' '+dy+' '+(dx-58)+' '+dy:
- mode===1?'M'+(rx+119)+' '+dy+' H'+(dx-58):cross;
- svg+='<path d="'+path+'" fill="none" stroke="#fff" stroke-width="10"/><path id="kv-route" d="'+path+'" fill="none" stroke="'+color+'" stroke-width="4" marker-end="url(#kv-tip)"/>';
- if(mode===1)svg+=label(rx+224,dy-12,'机内跨 rank','signal');
- 
- svg+=cards+'<g id="kv-pieces">'+Array.from({length:4},()=>'<rect x="-7" y="-6" width="14" height="12" rx="3" fill="#ffbd47" stroke="#854907" stroke-width="1.3"/>').join('')+'</g>';
- map.innerHTML=svg;route=$('route');len=route.getTotalLength();dots=[...$('pieces').children];slots=map.querySelectorAll('.kv-slot');paint();
+ return 'good'
+}
+function health(h,i){return h===129?(i?'Warning':'Critical'):h===128&&[4,5].includes(i)?'Warning':'OK'}
+let focus8=0,portMode=false,host8=128,peer8=1;
+const blue='#265ec5',green='#007c6a',red='#b52039',orange='#a54708',purple='#753db1',ink='#14365c',gray='#526983';
+const coords=[[211,151],[340,94],[475,94],[604,151],[604,315],[475,372],[340,372],[211,315]];
+const label=(x,y,t,s=15,c=ink,w=500)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+s+'" font-weight="'+w+'">'+t+'</text>';
+const rect=(x,y,w,h,fill,stroke)=>'<rect class="tpbox" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4" rx="9"/>';
+const line=(d,c,w=2,dash='none')=>'<path class="arc" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const clickable=(key,t,v)=>'<g role="button" tabindex="0" style="cursor:pointer" data-'+key+' aria-label="'+t+'"><title>'+t+'</title>'+v+'</g>';
+function link8(h,i,j){
+ const edge=E[h].find(([a,p,b])=>a===i&&b===j||a===j&&b===i);
+ const [,p,,q]=edge[0]===i?edge:[j,edge[3],i,edge[1]];
+ const read=(a,b)=>D[h]?.mesh.find(r=>r[0]===a&&r[2]===b);
+ const t=read(i,j),r=read(j,i);
+ return {ports:'1/'+p+' ↔ 1/'+q,full:h+' · NPU '+i+' (1/'+p+') ↔ NPU '+j+' (1/'+q+')',rate:t?f(t[4])+' / '+f(r[5]):'峰值未测'};
+}
+function machine8(h){
+ const X=x=>h%2?1920-x:x;
+ const p=coords.map(([x,y])=>[X(x),y]),[cx,cy]=p[focus8];
+ const bw=D[h]?.rows?.[3][0],low=i=>bw&&bw[i]<D[h].rows[4][2]*limits[4]/100;
+ let s=label(X(76),29,h+' · '+chip(h),19,ink,700);
+ s+=label(X(765),29,portMode?'所选口 ↔ 对端口':h===129?'28/28 对 · TX / RX · GB/s':'本端 TX / RX · GB/s',15,gray,600);
+ const cpu=X(76),box=X(765);
+ for(const [socket,y,bus,sgn] of [[1,151,44,1],[0,315,422,-1]]){
+  s+=line('M'+X(146)+' '+y+'H'+X(154)+'V'+bus+'H'+X(604),'#82a6e9',2.3);
+  s+=rect(cpu,y,138,56,'#eff5ff','#85a5e8')+label(cpu,y-4,'CPU '+socket,17,blue,700)+label(cpu,y+17,socket?'逻辑核 288–383':'逻辑核 96–191',14,ink);
+  for(let i=socket?0:4;i<(socket?4:8);i++){
+   const [x,v]=p[i],c=low(i)?red:blue;
+   s+=line('M'+x+' '+bus+'V'+v,c,low(i)?3.6:1.6);
+   s+='<circle cx="'+x+'" cy="'+bus+'" r="3.4" fill="'+c+'"/>';
+   if(low(i))s+=rect(x,bus+sgn*34,92,26,red,red)+label(x,bus+sgn*34+5,'D2H '+f(bw[i]),14,'#fff',700)
+  }
+ }
+ s+=line('M'+cpu+' 179V287','#4d859a',2,'5 5')+rect(cpu,233,113,49,'#e9f5fa','#a1cad8')+label(cpu,228,'HCCS',15,ink,650)+label(cpu,248,'示意 · 未测',14);
+ for(const [a,u,b,v] of [...E[h]].sort((q,r)=>Number([r[0],r[2]].includes(focus8))-Number([q[0],q[2]].includes(focus8)))){
+  const on=a===focus8||b===focus8,i=b===focus8?b:a,j=b===focus8?a:b,L=link8(h,i,j);
+  const d='M'+p[a].join(' ')+' L'+p[b].join(' ');
+  s+=clickable('edge="'+h+'-'+i+'-'+j+'"',L.full+' · '+L.rate,line(d,'transparent',10)+line(d,on?green:'#badad9',on?2.7:1.35));
+ }
+ const ub=ids.map(i=>status(h,focus8,'0/'+(i+1))),eth=[8,9].map(i=>status(h,focus8,'1/'+i));
+ const down=ub.filter(x=>x==='bad').length,drop=ub.filter(x=>x==='warn').length;
+ const lane=X([275,407,407,670,670,407,407,275][focus8]);
+ for(const [y,c,upper] of [[154,purple,true],[312,orange,false]]){
+  const gap=upper?54:412,goUp=focus8<4;
+  const stem=goUp===upper?'M'+(cx+(h%2?-51:51))+' '+cy:'M'+cx+' '+(cy+(goUp?15:-15))+'H'+lane;
+  s+=line(stem+'V'+gap+'H'+X(677+(upper?0:8))+'V'+y+'H'+box,c,2.1);
+  s+=rect(box,y,148,94,upper?'#f6f0ff':'#fff6ed',c);
+  s+=label(box,y-20,'NPU '+focus8+(upper?' · 出框 UB':' · ETH'),16,c,700);
+  s+=label(box,y+5,upper?'0/1–8 · '+(8-down)+'/8 通':'1/8 '+(eth[0]==='good'?'✓':'×')+'　1/9 '+(eth[1]==='good'?'✓':'×'),15,ink,600);
+  s+=label(box,y+29,upper?drop?drop+' 口降宽':down?'0/7、8 未通':'全宽 400G × 8':eth.every(v=>v==='bad')?'无链路':'每通口 200 Gbps',14,upper?(drop||down)?orange:gray:eth.includes('bad')?orange:gray);
+ }
+ for(const [i,[x,y]] of p.entries()){
+  const active=i===focus8,L=active?null:link8(h,focus8,i),state=health(h,i);
+  const subtitle=active?'当前卡 · 7/7 通':portMode?L.ports:L.rate;
+  const tail=active?state==='OK'?'主机口 2/2 通':state:portMode?'400 Gbps ×4':L.ports;
+  let card=rect(x,y,118,70,active?'#204fae':'white',state==='Critical'||low(i)?red:state==='Warning'?orange:active?blue:'#81a6c7');
+  card+=label(x,y-13,'NPU '+i,16,active?'white':ink,700)+label(x,y+7,subtitle,14.5,active?'white':L?.rate==='峰值未测'&&!portMode?gray:green,600)+label(x,y+26,tail,14,active?'white':gray);
+  if(state!=='OK'||low(i))card+='<circle cx="'+(x-52)+'" cy="'+(y-29)+'" r="10" fill="'+(state==='Warning'?orange:red)+'"/>'+label(x-52,y-24,'!',15,'white',750);
+  s+=clickable('card="'+h+'-'+i+'"',h+' · NPU '+i+' · '+state+(bw?' · 并发 D2H '+f(bw[i])+' GB/s':''),card);
+ }
+ return s;
+}
+function center8(first){
+ const a=first?126:128,b=a+1;
+ let v=rect(960,232,222,358,'white','#cfdeef')+label(960,88,a+' ↔ '+b,22,ink,700);
+ v+=label(960,120,'UB 初测 · 双向 8/8 通',16,green,700);
+ v+=line('M866 140H1054','#dde8f5',1.5)+label(960,171,'NPU '+focus8+' ↔ NPU '+focus8+' · 逐对',16,gray,600);
+ if(first){
+  v+=label(960,199,'→ '+f(rates[0][focus8])+'　← '+f(rates[1][focus8]),17,blue,700);
+  v+=label(960,238,'8 对并发 · 分向测试',16,gray,600);
+  v+=label(960,265,'→ '+f(means[0]),19,blue,700)+label(960,291,'← '+f(means[1]),19,blue,700);
+  v+=line('M866 310H1054','#dde8f5',1.5)+label(960,339,'8 对同时收发 · 合计',16,green,650)+label(960,379,f(means[2]),29,green,750);
+ }else{
+  v+=label(960,199,'→ '+f(prMeans[focus8+1][0])+'　← '+f(prMeans[focus8+1][1]),17,blue,700);
+  v+=label(960,221,'双向 '+f(prMeans[focus8+1][2]),15,green,650);
+  v+=label(960,251,'8 对并发 · 分向测试',16,gray,600);
+  v+=label(960,275,'→ '+f(prMeans[0][0]),18,blue,700)+label(960,298,'← '+f(prMeans[0][1]),18,blue,700);
+  v+=line('M866 310H1054','#dde8f5',1.5)+label(960,333,'8 对同时收发 · 合计',16,green,650)+label(960,366,f(prMeans[0][2]),27,green,750)+label(960,394,'128 · NPU 0 复位后实测',14,green,600);
+ }
+ return v;
+}
+function drawBase(){
+ const key=[[64,blue,'CPU 亲和'],[315,green,'机内 Mesh'],[561,purple,'出框 UB'],[790,orange,'ETH 成员口'],[1060,red,'并发 D2H 低于 '+f(limits[4]*0.5)+' GB/s'],[1515,gray,'HCCL 有效载荷 · GB/s']];
+ $('base').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 958" font-family="Segoe UI, Microsoft YaHei, sans-serif" aria-label="四台机器 CPU 亲和与八卡全互连拓扑">'+
+ [126,128].map((h,j)=>'<g transform="translate(0 '+(j*450)+')">'+machine8(h)+machine8(h+1)+center8(!j)+'</g>').join('')+
+ line('M16 449H1904 M16 900H1904','#cedcec',1.5)+key.map(([x,c,t],j)=>line('M'+x+' 930h38',c,3)+label(x+(j===4?158:j===5?143:100),936,t,16,c,650)).join('')+'</svg>';
+const svg=$('base').querySelector('svg');
+svg.id='kv-map';
+svg.insertAdjacentHTML('beforeend','<g fill="none" stroke="#eb2d30" stroke-width="5"><rect x="869" y="318" width="178" height="71"/><rect x="869" y="768" width="178" height="62"/></g><g id="kv-overlay" pointer-events="none"></g>');
+return svg;
+}
+const proof=[[8,1417089024,1210060800,987144192,40250621952,7934201856],[9,1056116736,1268416512,1156939776,40250621952,8242458624],[10,1278959616,1061388288,1422544896,40250621952,8077602816],[11,1204789248,1411817472,1162285056,40250621952,8157044736],[12,987033600,1693089792,1390510080,40250621952,8295727104],[13,1029537792,721575936,1225986048,40250621952,8342839296],[14,721575936,1018994688,1894662144,40250621952,8624443392],[15,1693089792,965947392,1385127936,40250621952,7679287296],[24,1530470400,987217920,1454284800,39860527104,9207164928],[25,1632208896,2305425408,1526882304,39860527104,9125634048],[26,2301911040,1645387776,910995456,39860527104,8459446272],[27,980189184,1541892096,1754228736,39860527104,9781168128],[28,1443631104,757051392,735012864,39860527104,9345841152],[29,1139367936,991463424,1203873792,39860527104,9626382336],[30,980041728,1136732160,1045684224,39860527104,9781315584],[31,739479552,1439238144,966862848,39860527104,9999912960]];
+const root=$('transfer'),buttons=Array.from(root.querySelectorAll('.routes button'));
+const NS='http://www.w3.org/2000/svg';
+let left=128,mode=0,auto=true,playing=true,idx=0,visible=false,last=0,frame=0,elapsed=0,svg;
+const colors=['#167972','#007c6a','#753db1'],names=['① 本 rank','② 同机其他 rank','③ 跨机'];
+function base(){
+ svg=drawBase();
+ // Preserve SVG presentation attributes even when the host report styles chart labels.
+ for(const t of svg.querySelectorAll('text')){
+   t.style.fontFamily='"Segoe UI","Microsoft YaHei",sans-serif';
+   t.style.fill=t.getAttribute('fill');t.style.fontSize=t.getAttribute('font-size')+'px';
+   t.style.fontWeight=t.getAttribute('font-weight');
+ }
+ svg.querySelectorAll('.tpbox').forEach(r=>r.style.border='none');
+ $('peak').setAttribute('aria-pressed',String(!portMode));$('port').setAttribute('aria-pressed',String(portMode));
+ if(!$('tabs').children.length)$('tabs').innerHTML=ids.map(i=>'<button type="button" data-n="'+i+'">NPU '+i+'</button>').join('');
+ [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===focus8)));
+ $('ports').textContent='四机各 28 对已测。点击连线查看两端端口。';
+}
+let track,beads,dist,rings,duration;
+function scene(){
+ const far=mode===2,same=mode===1,other=$('hccs').checked;
+ const receiver=left+1,owner=far?left:receiver,port=same?focus8^3:focus8;
+ const srcX=x=>far?x:1920-x,slot=port<4?1:0,sourceSlot=other?1-slot:slot;
+ const dy=left===128?450:0,cpu=srcX(76),sy=sourceSlot?151:315,y=slot?151:315,bus=slot?44:422;
+ const [px,py]=coords[port],[tx,ty]=coords[focus8],dest=1920-tx;
+ const sx=srcX(px),c=other?'经 HCCS → CPU '+slot+' 侧 → ':'';
+ const text=owner+' · CPU '+sourceSlot+' DRAM → '+c+(far?left+' · NPU '+port+' 端点 → 出框 UB → ':same?'NPU '+port+' 端点 → 机内 Mesh → ':'')+receiver+' · NPU '+focus8+' HBM';
+ $('path').textContent=names[mode]+'　'+text;
+ $('explain').textContent=(mode===0?'本地 H2D · MemcpyAsync':mode===1?'同机跨 rank · device_urma READ，图中按 Mesh 直连示意':'跨机远端 · device_urma READ，图中按同号卡的 UB 链路示意')+'。'+(other?'跨插槽为假设，HCCS 流量未测。':'DRAM 插槽按 CPU 亲和关系示意。');
+ const [rank,a,b,d,total,intra]=proof[(left===128?8:0)+focus8],selected=[a,b,d][mode],sum=[a,intra,total-intra-a][mode];
+ const gb=n=>(n/1e9).toFixed(3)+' GB';
+ const from=rank+(port-focus8)-(far?8:0);
+ $('stat').innerHTML='读取方为模型 rank <b>'+rank+'</b>，从 rank '+from+' 所属 DRAM 窗口读取 <b title="'+selected.toLocaleString('en-US')+' B">'+gb(selected)+'</b>。'+['本 rank','同机其他 rank','跨机'][mode]+' 合计 <b>'+gb(sum)+'</b>，占该读取方总量 '+gb(total)+' 的 <b>'+(sum/total*100).toFixed(2)+'%</b>。';
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===(auto?0:mode+1)));b.style.boxShadow=i===mode+1?'inset 0 -3px 0 #f49930':''});
+ const overlay=$('overlay');
+ const start=other?'M'+cpu+' '+sy+' V'+y:'M'+cpu+' '+y;
+ const host=start+' H'+srcX(154)+' V'+bus+' H'+sx+' V'+py;
+ const ubStem=x=>slot?[[x(px+51),py],[x(px+51),54]]:[[x(px),py-15],[x([275,407,407,670,670,407,407,275][port]),py-15],[x([275,407,407,670,670,407,407,275][port]),54]];
+ const exit=x=>[...ubStem(x),[x(677),54],[x(677),154],[x(765),154]];
+ const cross=[...exit(x=>x),[840,154],[845,140],[1075,140],[1080,154],...exit(x=>1920-x).reverse(),[dest,ty]];
+ const path=host+(far?' L'+cross.map(p=>p.join(' ')).join(' L'):same?' L'+dest+' '+ty:'');
+ const route=far?'#773dbc':same?'#008679':'#2261c9';
+ const cut=Array.from(svg.querySelectorAll(':scope > g:not(#kv-overlay) .tpbox')).filter(r=>r.closest('g[transform]')?.getAttribute('transform')==='translate(0 '+dy+')'&&Number(r.getAttribute('width'))<200).map(r=>'<rect x="'+r.getAttribute('x')+'" y="'+r.getAttribute('y')+'" width="'+r.getAttribute('width')+'" height="'+r.getAttribute('height')+'" rx="7" fill="black"/>').join('');
+ const ring=(x,y,w,h,col)=>'<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+col+'" stroke-width="4" rx="11"/>';
+ const chipTag=(x,y,t,col)=>'<rect x="'+(x-42)+'" y="'+(y-13)+'" rx="5" width="84" height="26" fill="'+col+'"/><text text-anchor="middle" style="fill:white;font:bold 16px Segoe UI,sans-serif" x="'+x+'" y="'+(y+6)+'">'+t+'</text>';
+ const signal='#bd530b';
+ let highlights=ring(cpu,sy,144,62,signal)+chipTag(cpu,sy+(sy===151?-48:48),'DRAM',signal)+ring(dest,ty,124,76,'#098074')+chipTag(dest,ty+(slot?54:-54),'HBM','#087767');
+ if(other)highlights+=ring(cpu,233,119,55,signal)+ring(cpu,y,144,62,signal);
+ if(far||same)highlights+=ring(sx,py,124,76,route);
+ if(far)highlights+=ring(765,154,154,100,route)+ring(1155,154,154,100,route);
+ overlay.setAttribute('transform','translate(0 '+dy+')');
+ overlay.innerHTML='<defs><mask id="kv-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="450"><rect width="1920" height="450" fill="white"/>'+cut+'</mask></defs><g mask="url(#kv-cut)"><path d="'+path+'" stroke="white" stroke-width="10" fill="none"/><path id="kv-track" d="'+path+'" stroke="'+route+'" stroke-linejoin="round" stroke-width="5" fill="none"/><path d="'+host+'" fill="none" stroke="#2259af" stroke-width="5"/><g id="kv-flux"></g></g>'+highlights;
+ track=$('track');dist=track.getTotalLength();
+ const n=Math.max(5,Math.ceil(dist/74));
+ $('flux').innerHTML='<g><circle r="10" fill="white"/><circle r="8" fill="#ffac22" stroke="#933f05" stroke-width="2"/></g>'.repeat(n);
+ beads=Array.from($('flux').children);
+ rings=Array.from(overlay.querySelectorAll(':scope > rect[stroke]'));
+ duration=mode===2?9000:6500;elapsed=0;last=0;
+ svg.setAttribute('aria-label','四机双路 CPU 与机内 Mesh 拓扑。'+text+'，路径示意');
+ paint();
 }
 function paint(){
- let arrived=0;
- dots.forEach((dot,i)=>{
-   const p=(phase-.04-i*.125)/.44,done=p>=1;
-   if(done)arrived++;
-   dot.setAttribute('visibility',p>=0&&!done?'visible':'hidden');
-   const loc=route.getPointAtLength(Math.min(1,Math.max(0,p))*len);
-   dot.setAttribute('transform','translate('+loc.x+' '+loc.y+')');
-   slots[i].setAttribute('fill',done?'#ffcf69':'#668cbc');
+ const drift=elapsed*.19;
+ beads.forEach((el,i)=>{
+   const p=track.getPointAtLength((drift+i*dist/beads.length)%dist);
+   el.setAttribute('transform','translate('+p.x+' '+p.y+')');
  });
- $('seek').value=Math.round(phase*1000);
- const msg=(arrived===4?'可计算':phase<.04?'命中 KV':'回载中')+'　'+arrived+' / 4';
- if($('status').textContent!==msg)$('status').textContent=msg;
- $('play').textContent=playing?'暂停':'播放';
+ for(const r of rings)r.setAttribute('stroke-opacity',String(.82+.18*Math.cos(elapsed/270)));
 }
 function tick(now){
  frame=0;
- if(prev)phase=(phase+Math.min(now-prev,90)/5700)%1;
- prev=now;paint();frame=requestAnimationFrame(tick);
+ if(last)elapsed+=Math.min(90,now-last);
+ last=now;
+ if(auto&&elapsed>=duration){mode=(mode+1)%3;scene()}
+ paint();frame=requestAnimationFrame(tick);
 }
 function run(){
- if(frame)cancelAnimationFrame(frame);frame=0;prev=0;
+ if(frame)cancelAnimationFrame(frame);frame=0;last=0;
+ $('freeze').textContent=playing?'暂停动画':'继续播放';
  if(visible&&playing&&!document.hidden)frame=requestAnimationFrame(tick);
- paint();
 }
-modes.forEach((b,i)=>b.addEventListener('click',()=>{mode=i;phase=0;draw();run()}));
-$('play').onclick=()=>{playing=!playing;if(phase>=1)phase=0;run()};
-$('again').onclick=()=>{phase=0;playing=true;run()};
-$('seek').oninput=e=>{phase=Number(e.target.value)/1000;playing=false;run()};
+function refresh(){base();scene();run()}
+buttons.forEach((b,i)=>b.onclick=()=>{auto=i===0;mode=auto?0:i-1;playing=true;scene();run()});
+$('pair').onchange=e=>{left=+e.target.value;scene();run()};
+$('hccs').onchange=()=>{scene();run()};
+$('freeze').onclick=()=>{playing=!playing;run()};
+$('peak').onclick=()=>{portMode=false;refresh()};
+$('port').onclick=()=>{portMode=true;refresh()};
+$('size').onclick=()=>{const expanded=root.classList.toggle('full');$('size').setAttribute('aria-pressed',String(expanded));$('size').textContent=expanded?'适应宽度':'放大查看';$('base').scrollLeft=expanded&&mode!==2?$('base').scrollWidth:0};
+$('tabs').onclick=e=>{if(e.target.dataset.n!==undefined){focus8=+e.target.dataset.n;refresh()}};
+function pick(e){
+ const g=e.target.closest('[data-card],[data-edge]');if(!g)return;
+ if(g.dataset.card){const [h,n]=g.dataset.card.split('-').map(Number);focus8=n;left=h-(h%2);$('pair').value=String(left);refresh()}
+ else{const [h,i,j]=g.dataset.edge.split('-').map(Number),v=link8(h,i,j);$('ports').textContent=v.full+' · '+v.rate+' GB/s'}
+}
+$('base').onclick=pick;$('base').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e)}};
+$('export').onclick=()=>{
+ const copy=svg.cloneNode(true);copy.setAttribute('width',1920);copy.setAttribute('height',958);
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
+ const a=document.createElement('a');a.href=url;a.download='KV-'+left+'-NPU'+focus8+'-case'+(mode+1)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+};
 document.addEventListener('visibilitychange',run);
-reduce.addEventListener('change',()=>{if(reduce.matches){playing=false;run()}});
-draw();
-new ResizeObserver(draw).observe(map);
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(map);
-})();
-</script>
+refresh();
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe($('base'));
+})();</script>
 <h3 class="box" id="kv-data">实测对照 · 回载来源变了多少？</h3><!-- kv:end --><p>按节点和 worker PID 识别读取方，用每个 rank 注册的 32 GiB 地址窗口反查每段 GVA 的所属方，再按搬运字节加权。先看 32 个 worker 的总量，再单独看模型 rank 0。</p>
 <div class="headrow"><h3>全池回载字节分布</h3><div class="legend"><b style="color:#234864">本 rank</b><b style="color:#76bfb8">同机其他 rank</b><b style="color:#5973ab">跨机</b></div></div>
 <div class="chart wide" id="pool"></div>
