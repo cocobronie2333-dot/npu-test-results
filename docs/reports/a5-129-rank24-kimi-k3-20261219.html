@@ -89,7 +89,203 @@
 </section>
 <section id="gva"><div class="cap">03　验证期日志　/　检验 MemCache 放置假设</div>
 <h2>GVA 归属确实变化，但远端占比无法稳定预测快慢</h2>
-<p>按节点和 worker PID 识别读取方，用每个 rank 注册的 32 GiB 地址窗口反查每段 GVA 的所属方，再按搬运字节加权。先看 32 个 worker 的总量，再单独看模型 rank 0。</p>
+<!-- kv:start --><div id="kv-guide">
+<style>
+#kv-guide{--ink:#153954;--line:#cfdee8;--kv:#007b73;--pale:#e3f6f2;overflow-wrap:anywhere}
+#kv-guide .demo{margin:18px 0 10px;border:1px solid #cbdce7;border-radius:12px;background:#f7fafc;overflow:hidden}
+#kv-guide .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+#kv-guide button{font-size:14px;color:#254867;line-height:1.5;transition:background-color .15s}
+#kv-guide .routes button{border:1px solid #cadbe5;border-radius:8px;padding:9px 12px;text-align:left}
+#kv-guide .routes b{display:block;font-size:16px}
+#kv-guide .routes span{font-size:13px}
+#kv-guide button:hover{background:#eef6fa}
+#kv-guide .routes button[aria-pressed=true]{border-color:var(--kv);box-shadow:inset 0 0 0 1px var(--kv);background:var(--pale);color:var(--kv)}
+#kv-guide #kv-map{display:block;width:100%;min-width:0;background:radial-gradient(#d5e4ef .85px,transparent .9px) 0 0/14px 14px}
+#kv-map text{font:600 14px "Microsoft YaHei",sans-serif;fill:#254666}
+#kv-map .machine{font-size:17px;fill:#163b5f}
+#kv-map .small{font-size:12.5px;fill:#4e6c85}
+#kv-map .bright{fill:white}
+#kv-map .signal{fill:var(--kv)}
+#kv-guide .keys,#kv-guide .play,#kv-guide .state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px}
+#kv-guide .keys{font-size:13px;color:#48637a;margin:8px 16px 12px}
+#kv-guide .keys i{display:inline-block;vertical-align:middle;margin-right:6px;background:currentColor;width:17px;height:3px}
+#kv-guide .keys .kvpiece{width:10px;height:10px;border:1px solid #996015;border-radius:3px;background:#ffbc4e}
+#kv-guide .play{padding:10px 16px;border-top:1px solid #d6e4eb;background:white}
+#kv-guide .play button{min-width:65px}
+#kv-guide .play input{flex:1;min-width:80px;accent-color:var(--kv);cursor:pointer}
+#kv-guide .play output{min-width:125px;text-align:right;font-size:13px;color:#36546c}
+#kv-guide .state{padding:14px 18px 0;border-top:1px solid #d6e4eb}
+#kv-guide .state strong{font-size:17px;color:var(--kv)}
+#kv-guide .desc{padding:0 18px 14px;margin:5px 0 0}
+#kv-guide .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 0}
+#kv-guide .steps div{border-top:3px solid #96b9c8;padding:10px 2px 0}
+#kv-guide .steps b{display:block;color:#17665f}
+#kv-guide .pair{display:flex;gap:4px;margin:6px 0 10px}
+#kv-guide .pair span{background:#ccece6;text-align:center;padding:4px 0;border-radius:3px;flex:1;color:#096b65}
+#kv-guide .pair i{background:repeating-linear-gradient(135deg,#e5ecf0 0 3px,transparent 3px 6px);flex:.5}
+#kv-guide .timegrid{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px;margin:8px 0}
+#kv-guide .elapsed{background:#e4ebf1;border-radius:4px;display:flex;overflow:hidden}
+#kv-guide .elapsed span{color:white;background:#167871;text-align:center;line-height:28px}
+#kv-guide .elapsed em{background:#ffe2b9;color:#883f10;font-style:normal;line-height:28px;text-align:center}
+#kv-guide code{font-family:Consolas,monospace;background:#edf3f7;border-radius:3px;padding:2px 4px}
+#kv-guide .refs{font-size:13px;line-height:1.85}
+@media(max-width:760px){
+#kv-guide .steps{grid-template-columns:1fr;gap:6px}
+#kv-guide .steps div{border:0;padding:0}
+#kv-guide .routes{gap:4px;padding:7px}
+#kv-guide .routes button{padding:8px 1px;text-align:center}
+#kv-guide .routes b{font-size:14px}
+#kv-guide .routes span{font-size:12px}
+#kv-guide .play{gap:7px;padding:9px}
+#kv-guide .play output{flex-basis:100%;text-align:center}
+#kv-guide .state,#kv-guide .desc{padding-left:11px;padding-right:11px}
+#kv-guide .state strong{font-size:15px}
+#kv-guide .keys{gap:6px 12px;margin:8px}
+#kv-guide .timegrid{grid-template-columns:5em minmax(0,1fr);font-size:12px}
+}
+</style>
+<p><b>缓存命中说明能找到 KV，回载耗时还取决于这份 KV 存在哪里。</b> 本次 4 台机器共 32 个 rank，每个 rank 注册 32 GiB 的地址窗口，合计 1 TiB。一个 worker 生成的 KV 可以放在共享池中其他 rank 提供的空间。</p>
+<div class="steps">
+<div><b>① 查 Key，确认命中</b>同一段前缀、同一模型分片对应的 Key 命中后，可以复用已计算的 KV。</div>
+<div><b>② 查 GVA，定位来源</b>全局虚拟地址（GVA）落在哪个注册窗口，就由哪个池 rank 提供该段数据。下文称它为 owner。</div>
+<div><b>③ 回载到消费卡</b>按源、目标 rank 组织搬运。当前层计算需要的片段全部就绪后，才能使用这份 KV。</div>
+</div>
+<div class="headrow"><h3>固定 129 的 NPU 0 读取同一份 KV，切换它的存放位置</h3><a href="#kv-data">跳到实测分布 ↓</a></div>
+<div class="demo" id="kv-transfer">
+<div class="routes" role="group" aria-label="选择 KV 片段的来源">
+<button type="button" aria-pressed="true"><b>① 本 rank</b><span>129 · NPU 0</span></button>
+<button type="button" aria-pressed="false"><b>② 同机跨卡</b><span>129 · NPU 3</span></button>
+<button type="button" aria-pressed="false"><b>③ 跨机</b><span>128 · NPU 0</span></button>
+</div>
+<svg id="kv-map" role="img" aria-label="双机 KV 回载路径示意"></svg>
+<div class="keys"><span><i class="kvpiece"></i>KV 片段</span><span><i style="color:#20559a"></i>目标 HBM</span><span><i style="color:#14887d"></i>机内 Mesh</span><span><i style="color:#7851b6"></i>跨机 UB 示意</span><span>动画速度与实测带宽无关</span></div>
+<div class="play"><button type="button" id="kv-play">暂停</button><button type="button" id="kv-again">重播</button><input type="range" id="kv-seek" aria-label="KV 回载演示进度" min="0" max="1000" value="0"><output id="kv-status">已就绪 0 / 4</output></div>
+<div aria-live="polite"><div class="state"><strong id="kv-title"></strong></div><p class="desc" id="kv-desc"></p></div>
+</div>
+<p class="note">按所给 128、129 双机巡检图重绘，保留每机 8 卡的相对位置、机内 Mesh 和跨机 UB，省略 CPU、ETH 与巡检告警。图中橙色包从池端流向消费卡，表示回载的数据方向。池端按所属 worker 标在对应卡旁，实际存储介质、物理端口和路由需单独确认。巡检带宽不能直接用作 MemFabric GET 速度。</p>
+<p class="call"><b>三个编号要分开看。</b> 图中 129 的 NPU 0 是本机卡号，对应模型 rank 24。下方统计的模型 rank 0 是另一个 worker，下午它在 MemCache 中的编号为 MMC rank 29。“本 rank”要比较读取方与 owner 在同一套池编号下是否相同。</p>
+<h3>为什么同一段前缀重跑，位置可能改变？</h3>
+<p>第一次写入时，MetaService 为新对象分配存储位置。重新建池并写入相同的 Key，分配策略、各 rank 剩余容量以及并发写入顺序都可能改变结果。复用同一个池里尚未被驱逐的对象，通常仍会读到原位置。仅重启推理进程并不意味着对象一定重新分配。</p>
+<div class="wrap"><table><thead><tr><th>示例 · 每片 1 MiB</th><th>Key A</th><th>Key B</th><th>Key C</th><th>Key D</th><th>跨机字节占比</th></tr></thead>
+<tbody><tr><td>第一次写入</td><td>本 rank</td><td>本 rank</td><td>同机其他 rank</td><td>跨机</td><td>25%</td></tr>
+<tr><td>重新建池写入</td><td>跨机</td><td>跨机</td><td>同机其他 rank</td><td>跨机</td><td>75%</td></tr></tbody></table></div>
+<p>两次都命中 4 个 Key，回载量同为 4 MiB。只有 A、B 换了位置，跨机量就从 1 MiB 增加到 3 MiB。上方动画每次单独演示一条路径，真实的一批请求可以同时包含三类路径。</p>
+<div class="columns box">
+<div><h3>地址连续，能否少发搬运任务？</h3>
+<div class="note">同一 owner 的四段 KV，地址相邻</div><div class="pair"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+<div class="note">同一 owner，地址之间夹有其他数据</div><div class="pair"><span>A</span><i></i><span>B</span><i></i><span>C</span><i></i><span>D</span></div>
+<p>若前一段的 GVA 加上长度恰好等于下一段的 GVA，且两者归属相同，就记作一个连续边界。上图有 3 个，下图有 0 个。源和目标地址都连续、实现也支持合并时，才有机会减少描述符。仅凭 GVA 无法推算实际下发数。</p></div>
+<div><h3>回载变慢，计算要等多久？</h3>
+<div class="note">假设上一层还要计算 10 ms，下一层同时开始回载</div>
+<div class="timegrid"><div>可覆盖时间</div><div class="elapsed"><span style="width:66.67%;background:#25557e">10 ms</span></div>
+<div>快回载</div><div class="elapsed"><span style="width:40%">6 ms</span></div>
+<div>慢回载</div><div class="elapsed"><span style="width:66.67%">10 ms</span><em style="width:33.33%">再等 5 ms</em></div></div>
+<p>若三个来源并行完成时间为 8、9、15 ms，且计算要用齐全部片段，这批数据在第 15 ms 才就绪。比可覆盖时间多出的 5 ms 会推迟下一层。即使完全覆盖，搬运也可能与计算争用带宽。以上均为示例。</p></div>
+</div>
+<details class="soft"><summary>对照源码看一次 BatchCopy 如何拆分、提交和等待</summary>
+<ol class="list refs">
+<li><code>mmc_configuration.cpp · 1121</code> 支持 random、arrange 和 local_first。MetaService 与请求侧共同影响策略，本次实际生效值未由这段代码确认。</li>
+<li><code>mmc_client_default.cpp · 1985</code> 中的 BatchDataOperation 根据数据总量和片段数决定直接调用 BatchDataGet 或切片并发。一次上层调用可以产生多个底层任务。</li>
+<li><code>hybm_data_op_device_urma.cpp · 909、576</code> 仅含本地组时进入 CopyMultiRankLocal。本地异步路径逐段调用 MemcpyAsync，再同步对应 stream。</li>
+<li><code>hybm_data_op_device_urma.cpp · 710、762</code> 混合批次按最大描述符数切片。每片先用 TransferRemoteBatchAsync 提交远端组，再处理本地和未注册组，最后用 SynchronizeRanks 等待相应 rank。远端任务可在 profiling 中表现为 HybmBatchTransfer 等操作，本地与远端耗时可能重叠。</li>
+</ol><div class="note">依据本地源码解释机制，未逐版本核对运行二进制。逻辑片段数、实际 URMA 描述符数和链路流量需要分别测量。</div></details>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById('kv-'+id);
+const root=$('transfer'),map=$('map'),modes=[...root.querySelectorAll('.routes button')];
+const choices=[
+['#00766e','#e3f6f2','129 · NPU 0 所属池 → 本卡 HBM','读取方与 owner 相同。本地异步路径可用 MemcpyAsync 将 KV 复制进本卡的回载缓冲区。仍有读写开销，但无需向其他 rank 取数。'],
+['#096ba2','#e3f3fd','129 · NPU 3 所属池 → 129 · NPU 0 HBM','两端在同一台机器，owner 和读取方却是不同的 rank。数据从同机另一个 rank 回到 NPU 0，属于远端组，可能用到机内互联。'],
+['#7146ad','#f1eafe','128 · NPU 0 所属池 → 129 · NPU 0 HBM','两张卡的本机编号都叫 0，但位于不同机器。远端组需跨机取回 KV，链路拥塞、远端访问压力和批次中最晚完成的片段都可能推迟就绪。']
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let mode=0,phase=0,playing=!reduce.matches,visible=false,frame=0,prev=0,route,len,dots,slots;
+const coords=[[66,124],[161,70],[289,70],[384,124],[384,228],[289,274],[161,274],[66,228]];
+function draw(){
+ const narrow=root.clientWidth<730,w=narrow?450:1060,h=narrow?694:320;
+ const rx=narrow?0:610,ry=narrow?374:0;
+ const nodes=[coords,coords.map(([x,y])=>[rx+450-x,ry+y])];
+ const [color,bg,title,desc]=choices[mode];
+ root.style.setProperty('--kv',color);root.style.setProperty('--pale',bg);
+ $('title').textContent=title;$('desc').textContent=desc;
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+ map.setAttribute('viewBox','0 0 '+w+' '+h);map.setAttribute('aria-label',title);
+ const label=(x,y,t,c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="middle">'+t+'</text>';
+ const rect=(x,y,width,height,fill,stroke='none',r=7,sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+ let svg='<defs><marker id="kv-tip" markerWidth="4.5" markerHeight="4.5" refX="4" refY="2.25" orient="auto"><path d="M0 0L4.5 2.25L0 4.5Z" fill="'+color+'"/></marker></defs>',cards='';
+ nodes.forEach((points,j)=>{
+   const x=j?rx:0,y=j?ry:0,dim=!j&&mode!==2;
+   svg+='<g opacity="'+(dim ? .55 : 1)+'">'+rect(x+4,y+4,442,311,'#ffffff99','#bdd3e2',12)+label(x+85,y+30,(128+j)+' · 950PR','machine')+label(x+357,y+29,j?'消费端 · 8 卡':'共享池 · 8 卡','small');
+   for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)svg+='<path d="M'+points[a].join(' ')+' L'+points[b].join(' ')+'" stroke="#91c4c8" opacity=".58" stroke-width="1.2"/>';
+   svg+='</g>';
+   cards+='<g opacity="'+(dim ? .6 : 1)+'">';
+   points.forEach(([cx,cy],i)=>{
+     const dest=j===1&&i===0,src=mode===2?j===0&&i===0:mode===1?j===1&&i===3:dest;
+     if(dest){
+       cards+=rect(cx-55,cy-34,110,68,'#174c8e','#123e75',9)+label(cx,cy-14,'NPU 0','bright')+label(cx,cy+5,'目标 HBM','bright');
+       for(let k=0;k<4;k++)cards+='<rect class="kv-slot" x="'+(cx-40+21*k)+'" y="'+(cy+14)+'" width="17" height="10" rx="2" fill="#668cbc"/>';
+     }else if(src){
+       cards+=rect(cx-52,cy-27,104,54,bg,color,8,2)+label(cx,cy-4,'NPU '+i,'signal')+label(cx,cy+15,'KV 来源','signal');
+     }else cards+=rect(cx-39,cy-17,78,34,'#ffffff','#9ebcd2',7)+label(cx,cy+5,'NPU '+i);
+   });
+   cards+='</g>';
+ });
+ let dy=ry+124,dx=rx+384;
+ const cross=narrow?'M119 124 Q139 124 139 150 Q139 176 166 176 H202 Q225 176 225 199 V527 Q225 550 248 550 H283 Q310 550 310 524 Q310 498 326 498':'M119 124 Q142 124 142 151 Q142 178 175 178 H883 Q918 178 918 151 Q918 124 936 124';
+ const uby=narrow?347:178;
+ if(mode!==2)svg+='<path d="'+(narrow?'M225 320 V374':'M450 178 H610')+'" fill="none" stroke="#aa93d2" stroke-dasharray="5 5" stroke-width="1.7" opacity=".75"/>';
+ const ubLabel=mode===2?'128 → 129':'仅 129 机内';
+ if(narrow) svg+=label(126,uby+5,ubLabel,'machine')+label(310,uby+5,mode===2?'跨机 UB':'未跨机','small');
+ else svg+=label(530,129,ubLabel,'machine')+label(530,152,mode===2?'跨机 UB':'未使用跨机 UB','small')+label(530,210,'逻辑路径','small');
+ if(mode===0){
+   cards+=rect(rx+141,ry+142,124,42,bg,color,7,2)+label(rx+203,ry+168,'本 rank 的 KV','signal');
+ }
+ const path=mode===0?'M'+(rx+266)+' '+(ry+163)+' C'+(rx+300)+' '+(ry+163)+' '+(rx+295)+' '+dy+' '+(dx-58)+' '+dy:
+ mode===1?'M'+(rx+119)+' '+dy+' H'+(dx-58):cross;
+ svg+='<path d="'+path+'" fill="none" stroke="#fff" stroke-width="10"/><path id="kv-route" d="'+path+'" fill="none" stroke="'+color+'" stroke-width="4" marker-end="url(#kv-tip)"/>';
+ if(mode===1)svg+=label(rx+224,dy-12,'机内跨 rank','signal');
+ 
+ svg+=cards+'<g id="kv-pieces">'+Array.from({length:4},()=>'<rect x="-7" y="-6" width="14" height="12" rx="3" fill="#ffbd47" stroke="#854907" stroke-width="1.3"/>').join('')+'</g>';
+ map.innerHTML=svg;route=$('route');len=route.getTotalLength();dots=[...$('pieces').children];slots=map.querySelectorAll('.kv-slot');paint();
+}
+function paint(){
+ let arrived=0;
+ dots.forEach((dot,i)=>{
+   const p=(phase-.04-i*.125)/.44,done=p>=1;
+   if(done)arrived++;
+   dot.setAttribute('visibility',p>=0&&!done?'visible':'hidden');
+   const loc=route.getPointAtLength(Math.min(1,Math.max(0,p))*len);
+   dot.setAttribute('transform','translate('+loc.x+' '+loc.y+')');
+   slots[i].setAttribute('fill',done?'#ffcf69':'#668cbc');
+ });
+ $('seek').value=Math.round(phase*1000);
+ const msg=(arrived===4?'可计算':phase<.04?'命中 KV':'回载中')+'　'+arrived+' / 4';
+ if($('status').textContent!==msg)$('status').textContent=msg;
+ $('play').textContent=playing?'暂停':'播放';
+}
+function tick(now){
+ frame=0;
+ if(prev)phase=(phase+Math.min(now-prev,90)/5700)%1;
+ prev=now;paint();frame=requestAnimationFrame(tick);
+}
+function run(){
+ if(frame)cancelAnimationFrame(frame);frame=0;prev=0;
+ if(visible&&playing&&!document.hidden)frame=requestAnimationFrame(tick);
+ paint();
+}
+modes.forEach((b,i)=>b.addEventListener('click',()=>{mode=i;phase=0;draw();run()}));
+$('play').onclick=()=>{playing=!playing;if(phase>=1)phase=0;run()};
+$('again').onclick=()=>{phase=0;playing=true;run()};
+$('seek').oninput=e=>{phase=Number(e.target.value)/1000;playing=false;run()};
+document.addEventListener('visibilitychange',run);
+reduce.addEventListener('change',()=>{if(reduce.matches){playing=false;run()}});
+draw();
+new ResizeObserver(draw).observe(map);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(map);
+})();
+</script>
+<h3 class="box" id="kv-data">实测对照 · 回载来源变了多少？</h3><!-- kv:end --><p>按节点和 worker PID 识别读取方，用每个 rank 注册的 32 GiB 地址窗口反查每段 GVA 的所属方，再按搬运字节加权。先看 32 个 worker 的总量，再单独看模型 rank 0。</p>
 <div class="headrow"><h3>全池回载字节分布</h3><div class="legend"><b style="color:#234864">本 rank</b><b style="color:#76bfb8">同机其他 rank</b><b style="color:#5973ab">跨机</b></div></div>
 <div class="chart wide" id="pool"></div>
 <h3>rank 0 的放置与整组 Prefill TPS</h3>
@@ -97,7 +293,7 @@
 <div class="columns"><p class="soft">R2 B1 的本地占比 <b>3.951%</b>，为三次完整单前缀测量中最高，TPS 却最低。</p><p class="soft">R1 → R2，B4 的跨机占比升高约 <b>2.09 个百分点</b>，TPS 只变化 <b>0.004%</b>。</p></div>
 <h3>三次 B1 验证中，以下统计逐项一致</h3>
 <div class="attrs"><div>回载字节数<b>320,971,751,424</b></div><div>回载调用次数<b>13,416</b></div><div>GVA 片段数<b>4,256,592</b></div><div>调用内连续 GVA 边界数<b>3,893,736</b></div></div>
-<p class="note">正式计时关闭 GVA 调试日志，以上数据仅代表计时前的验证请求。底层 URMA 分片、慢链路或资源竞争仍可能影响正式请求。</p>
+<!-- kv:start --><p>把每次调用涉及的不同 owner 数量相加，上午、R1、R2 的 B1 依次为 <b>109,080、110,520、111,576</b>。每次平均涉及约 8.13、8.24、8.32 个 owner。可见来源的组合在变，连续边界总数保持一致，尚未看到整体碎片化加剧的证据。</p><p>还有一条独立线索。未接入 MemCache 的 A4 也出现过有效吞吐从约 421 跳到 975 GB/s。要判断放置造成了多少额外等待，应在同一硬件状态下按层记录各 owner 的字节量、传输完成时间与计算开始前的等待。<a href="#orig">对照带宽争用分析 ↓</a>　<a href="#device">查看设备日志 ↓</a></p><!-- kv:end --><p class="note">正式计时关闭 GVA 调试日志，以上数据仅代表计时前的验证请求。底层 URMA 分片、慢链路或资源竞争仍可能影响正式请求。</p>
 </section>
 <section id="order"><div class="cap">04　正式请求时间线　/　交换顺序后复核</div>
 <h2>下午两轮中，A 服务先测的那一项都更快</h2>
@@ -225,7 +421,7 @@ a=txt(3,16,'指标')+txt(352,16,'A4','end')+txt(510,16,'B4','end')+txt(569,16,'A
 <p class=sub>横轴按 step 38–43、层 72–92 排列。移动指针预览，点击固定。每个位置的耗时为两段 GroupedMatmul 之和。有效吞吐只用其间的独立向量算子计算。回载、UBDMA 和 PMU 各项可重叠，不要相加。</p>
 <p>两次回放的有效吞吐都集中在 418–442 或 912–1,010 GB/s 两段。以两段之间的 700 GB/s 分组，A/B 同组的 93 对 GMM 耗时绝对差中位数为 <b>0.10 ms</b>，跨组的 33 对为 <b>12.05 ms</b>。同机 rank 25–31 各卡的全程中位数均在 1,226–1,234 GB/s。分组是样本内的描述，不代表实测硬件频率档位。</p></section>
 <section><h2>02　放大第 38 步的通信与搬运时间轴</h2>
-<div class=legend><button class=sel>前 550 ms</button><button>第 72 层附近</button><button>第 73–74 层附近</button></div>
+<div class=legend id="zoom-modes"><button class=sel>前 550 ms</button><button>第 72 层附近</button><button>第 73–74 层附近</button></div>
 <div class=wrap><svg id=zoom viewBox="0 0 1080 438"></svg></div>
 <p class=sub>各自首个频率样本为零点，A4、B4 相隔约 21 分钟。GMM 每层有两个核，核间为激活计算。细线按最小可见宽度显示，精确交集按原始纳秒计算。UBDMA 指仅在 B4 出现的 stream 65535，无法逐任务证明归属。主机以 worker-steps.json 的 epoch 和单调时钟配对，六个步骤的返回标记最大偏差约 71 µs。</p>
 <div class=wrap><table><thead><tr><th>rank 24 六步</th><th>A4 与 GMM 重叠</th><th>B4 与 GMM 重叠</th><th>B4 涉及核数 / 252</th></tr></thead><tbody>
@@ -263,7 +459,7 @@ function show(i){$('mark').innerHTML=line(X(i),26,X(i),340,'#14344e',1.5);$('pic
 function at(e){let b=$('main').getBoundingClientRect();return Math.min(125,Math.max(0,Math.round(((e.clientX-b.left)*1080/b.width-135)/7.35)))}
 $('main').onpointermove=e=>show(at(e));$('main').onpointerleave=()=>show(ix);$('main').onclick=e=>show(ix=at(e));$('pick').onchange=e=>show(ix=+e.target.value);show(1);
 function zoom(mode){let [lo,hi,tick]=[[0,550,50],[118,166,5],[160,260,10]][mode],X=x=>135+920*(x-lo)/(hi-lo),out='';
-document.querySelectorAll('button').forEach((e,i)=>e.className=i===mode?'sel':'');
+document.querySelectorAll('#zoom-modes button').forEach((e,i)=>e.className=i===mode?'sel':'');
 P.forEach((p,j)=>{let top=j*216;out+=txt(5,top+16,p+'　单位 ms');
 for(let t=Math.ceil(lo/tick)*tick;t<=hi;t+=tick)out+=line(X(t),top+23,X(t),top+184)+txt(X(t),top+15,t,'middle');
 let g=S[p].flatMap(a=>[[a[3],a[4]],[a[5],a[6]]]),gap=S[p].map(a=>[a[4],a[5]]);
@@ -271,7 +467,7 @@ let rows=[['GMM',g,colors[j]],['核间激活区间',gap,'#82a6ba'],['HCCL','comm
 rows.forEach(([label,spans,c],i)=>{let y=top+30+23*i;out+=txt(5,y+9,label)+line(135,y+4,1055,y+4,'#edf1f4',9);
 if(typeof spans==='string')spans=D[p][spans].map(([a,b])=>[a/1000,(a+b)/1000]);for(let [a,b]of spans){if(a>=hi||b<=lo)continue;out+=bar(X(Math.max(lo,a)),y-2,Math.max(.75,X(Math.min(hi,b))-X(Math.max(lo,a))),12,c)}});
 for(let r of S[p])if(lo<=r[3]&&r[3]<hi)out+=txt(X(r[3]),top+203,'L'+r[1]);});$('zoom').innerHTML=out}
-document.querySelectorAll('button').forEach((e,i)=>e.onclick=()=>zoom(i));zoom(0)
+document.querySelectorAll('#zoom-modes button').forEach((e,i)=>e.onclick=()=>zoom(i));zoom(0)
 </script><!-- device:start --><style>
 #device{margin-top:36px;border-top:2px solid #a9c6cf;padding-top:20px;scroll-margin-top:14px}
 #device header{background:#123548;color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:14px}
