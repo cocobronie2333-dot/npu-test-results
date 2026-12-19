@@ -105,12 +105,32 @@ footer{padding:4px 6px}
 @media(max-width:900px){.split{grid-template-columns:1fr}.graph{max-width:720px;width:100%;margin:auto}nav{gap:5px}}
 @media(max-width:590px){main{margin:12px auto;width:96%}header{padding:0 5px 12px}section{padding:12px 10px}.sheet{padding:9px 6px}.graph{padding:1px}.cardstrip span{font-size:10px}.cardstrip{gap:2px}.tools,.tabs{gap:5px}h2{font-size:16px}button{padding:5px 8px}#matrix button{font-size:12px}#matrix th{font-size:11px}.note,small,nav,header p{font-size:12px}.pills{gap:10px}.badge{padding-right:6px;margin-right:6px}}
 @media print{body{background:white}main{width:100%}.tools,nav,.tabs{display:none}.pair{display:block}.sheet,section{break-inside:avoid}.sc{overflow:visible}*{print-color-adjust:exact}#ports{min-width:0}#ports td,#ports th{font-size:9px;padding:2px}}
+
+#innerMap{background-color:#f9fbfe;background-image:radial-gradient(#d7e4f7 .8px,transparent .9px);background-size:15px 15px;border:1px solid #d6e2f2;border-radius:8px}
+#innerMap svg{width:100%;min-width:1290px;display:block}
+#innerMap svg g[role=button]:hover .box,#innerMap svg g[role=button]:focus-visible .box{stroke:#1749be;stroke-width:3}
+#innerMap svg g[role=button]:hover .arc,#innerMap svg g[role=button]:focus-visible .arc{stroke:#134bc5;stroke-width:4}
+.innerbar{margin:5px 0 12px}
+#cardTabs button{padding:4px 9px}
+#innerRead{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#innerRead button{margin-left:auto}
+#parallel .total8{font:700 23px var(--mono);color:#184c9f}
+#parallel .total8 small{font:500 12px "Segoe UI",sans-serif}
+#parallel .metrics8{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#parallel .stat8{background:#f2f7ff;border-left:3px solid #2057bc;padding:10px 14px}
+#parallel .stat8:last-child{background:#eaf8f5;border-color:#00796b}
+#parallel .stat8:last-child .total8{color:#006c58}
+#parallel .stat8 b{display:block;font-weight:600}
+#parallel td:last-child{font-weight:700;background:#e8f4f5}
+#parallel .note{line-height:1.7}
+@media(max-width:680px){#parallel .metrics8{grid-template-columns:1fr;gap:7px}#parallel .stat8{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}#parallel .stat8 small{flex-basis:100%}#parallel .total8{font-size:18px}}
+
 </style></head>
 <body><main id="top">
 <header>
-<nav><div><a href="../index.html">← 机器目录</a>　/　池化　/　绿区　/　A5</div><span>2026-12-19 · 17:10–17:31 北京时间</span></nav>
-<div class="line"><h1>池化-绿区-A5-126-127-128-129</h1><div class="pills"><a href="#net">跨机互通</a><a href="#hccl">HCCL</a><a href="#bench">机内带宽</a><a href="#portbox">端口矩阵</a></div></div>
-<p><strong class="ok">同一超节点的 32 张卡，六组机器的原生 UB 均双向可达。</strong> 管理网 36/36 包收到回复。跨机 HCCL 仅验证 126 ↔ 127，尚未测试 32 卡集合通信。</p>
+<nav><div><a href="../index.html">← 机器目录</a>　/　池化　/　绿区　/　A5</div><span>2026-12-19 · 17:10–17:57 北京时间</span></nav>
+<div class="line"><h1>池化-绿区-A5-126-127-128-129</h1><div class="pills"><a href="#net">跨机互通</a><a href="#inside">机内拓扑</a><a href="#parallel">8 对并发</a><a href="#hccl">逐对 HCCL</a><a href="#bench">机内带宽</a><a href="#portbox">端口矩阵</a></div></div>
+<p><strong class="ok">同一超节点的 32 张卡，六组机器的原生 UB 均双向可达。</strong> 管理网 36/36 包收到回复。跨机 HCCL 仅验证 126 ↔ 127，8 对同时收发合计 <a href="#parallel">3000.61 GB/s</a>，尚未测试 32 卡集合通信。</p>
 </header>
 <noscript>请启用 JavaScript 查看报告中的实测数据。</noscript>
 <section>
@@ -119,15 +139,35 @@ footer{padding:4px 6px}
 <div class="alert"><b>129 · NPU 0 复查时仍为 Critical</b>　设备报告 thermal_trip、电压调节异常及出框降宽。NPU 1–7 存在电压数据转换告警。已跳过带宽压测，建议先核查硬件。</div>
 </section>
 <section id="net">
-<div class="line top"><h2><span class="badge">01</span>跨机拓扑与互通</h2>
+<div class="line top"><h2><span class="badge">01A</span>跨机拓扑与互通</h2>
 <div class="tools"><div class="tabs" id="modes"><button data-mode="ub" aria-pressed="true">原生 UB</button><button data-mode="eth" aria-pressed="false">ETH</button><button data-mode="hccl" aria-pressed="false">HCCL 带宽</button></div><button id="save">下载拓扑 SVG</button></div></div>
 <div class="split"><div class="graph"><div id="map"></div><div class="legend" id="legend"></div></div>
 <div><div class="line"><h3 id="matrixTitle"></h3><small>行发送 · 列接收</small></div><table id="matrix" aria-label="四机同编号 NPU 互通矩阵"></table>
 <div id="pick" aria-live="polite"></div></div></div>
 <p class="note" id="netnote"></p>
 </section>
+<section id="inside">
+<div class="line top"><h2><span class="badge">01B</span>双路 CPU 与机内 Mesh 拓扑</h2><div class="tools"><button id="inBW" aria-pressed="true">峰值带宽</button><button id="inPort" aria-pressed="false">Mesh 端口</button><button id="inSave">下载当前 SVG</button><a href="#portbox">端口矩阵 ↓</a></div></div>
+<div class="line innerbar"><div class="tabs" id="cardTabs" aria-label="四机同步选择同编号卡"></div><small>点击卡片切换四机同编号 NPU，点击连线核对两端口。窄屏可左右滑动。</small></div>
+<div id="innerMap" class="sc"></div>
+<div id="innerRead" aria-live="polite" class="readout"></div>
+<p class="note">峰值模式显示所选卡本端的单口 TX / RX，单位 GB/s。端口模式显示所选卡端口 ↔ 对端卡端口。126、129 仅有机内链路和端口映射，未测的峰值不以 0 代替。CPU 分支按实际亲和关系分组，HCCS 仅示意。跨机收发不推断实际物理路径。</p>
+</section>
+<section id="parallel">
+<div class="line top"><h2><span class="badge">02A</span>8 对同编号卡并发 · HCCL</h2><div class="tools"><small>126 ↔ 127　/　16 卡　/　GB/s</small><button id="csv8">下载并发数据 CSV</button></div></div>
+<div class="metrics8" id="summary8"></div>
+<div class="sc"><table id="rounds8"></table></div>
+<p class="note">双向模式下，8 对卡在同一轮同时发送和接收等量数据，每方向等效 1500.30 GB/s，每对双向平均 375.08 GB/s。单向两行来自独立测试，不能相加当作双向实测。所有均值均先用原始值计算再取两位小数。</p>
+<div class="alert"><b>128 ↔ 129　未测带宽</b>　原生 UB 两个方向均有 8/8 对可达。17:57 复查时，129 的 NPU 0 仍为 Critical，曾报告 thermal_trip，另有电压告警。128 的 NPU 4、5 仍有出框降宽告警。未启动这组 16 卡压测。</div>
+<details><summary>逐对并发读数、计时窗口与数据校验</summary>
+<div class="sc"><table id="individual8"></table></div>
+<p class="note">每对卡的读数按本对在两端用时较长的一侧计算，取三轮均值。各对起止时间略有差异，整机带宽按公共窗口计算。</p>
+<div class="sc"><table id="windows8"></table></div>
+<p class="note">每台 8 个进程分别绑定 NPU 0–7，跨机同编号两卡组成独立的 HCCL 通信域。单向使用 HcclSend / HcclRecv，双向使用 HcclBatchSendRecv 同时提交发送与接收，缓冲区分离。每种模式预热 8 次，正式测 3 轮。每轮先做不计时的双向对齐，再在各机同步起跑。每对每方向传输 2048 × 64 MiB，每 32 次同步流。每轮结束抽检接收缓冲区首、中、尾各 64 字节，全部通过。</p>
+<p class="note">每台以单调时钟计算最早起跑到最晚结束的时间，两台取较长者为公共窗口，避免跨机时钟偏差。8 对每轮每方向传输 1 TiB，双向合计 2 TiB。有效载荷字节数除以公共窗口秒数再除以 10⁹，得到 GB/s。此项未测物理端口流量。</p></details>
+</section>
 <section id="hccl">
-<div class="line top"><h2><span class="badge">02</span>126 ↔ 127 · 跨机 HCCL 收发</h2><div class="tools"><small>单对卡 · GB/s</small><button id="csvCross">下载三轮 CSV</button></div></div>
+<div class="line top"><h2><span class="badge">02B</span>126 ↔ 127 · 逐对 HCCL 收发</h2><div class="tools"><small>单对卡 · GB/s</small><button id="csvCross">下载三轮 CSV</button></div></div>
 <div class="sc"><table id="cross"></table></div>
 <p class="note">8 对同编号卡逐对测试，每次传输 64 MiB，预热后每轮 256 次，收发分开。每轮取两端吞吐的较小值，再对三轮求平均。接收缓冲区首、中、尾已抽检。表中均值不代表八对卡同时通信的整机吞吐。</p>
 <details><summary>查看逐轮数据和测试范围</summary><div class="sc"><table id="trials"></table></div>
@@ -154,7 +194,7 @@ footer{padding:4px 6px}
 <p class="note">按工具枚举的接口显示，1/8 与 1/9 分列为 ETH。主机口及机内 Mesh 均为 400 Gbps X4。ETH 成员口连通速率为 200 Gbps，bond 速率以设备上报为准。未连通可能与布线或规划有关，不能仅据此判定硬件故障。</p>
 <details><summary>机型核验、告警代码与只读业务流量</summary>
 <p class="note">127、128 的整机字段确认为 Atlas 850E。126 与 127 的芯片、板卡类型、固件、设备形态和拓扑一致，126 的整机型号仍待确认。129 的整机字段也未填。四台分别为两台 950DT 和两台 950PR，每台均有 8 张同型号卡。</p>
-<p class="note">128 的 4、5 卡仅出现 81B18605 出框降宽，已隔离后完成机内诊断。129 的 0 卡报告 80E3A201、81B18605、8F180215，1 卡也有降宽，1–7 卡另有 8F19A017 至 8F19A021 电压数据转换告警。未对告警做复位。</p>
+<p class="note">128 的 4、5 卡出现 81B18605 出框降宽，仅使用主机口和机内 Mesh 完成诊断。129 的 0 卡报告 80E3A201、81B18605、8F180215，1 卡也有降宽，1–7 卡另有 8F19A017 至 8F19A021 电压数据转换告警。未对告警做复位。</p>
 <p class="note">17:18 只读采样了 126、128、129 各 72 个主机及 Mesh 端口。各机 0/0 端口中最高 TX / RX 依次为 6.07 / 0.35、6.16 / 0.33、5.93 / 0.26 MB/s。三个节点的 1/0 和 Mesh 采样均为 0。每口独立采样 200 ms，只代表当时业务流量。</p></details>
 </section>
 <footer class="line"><span>池化 · 绿区 · A5　/　2026-12-19 巡检快照</span><a href="#top">回到顶部 ↑</a></footer>
@@ -226,7 +266,7 @@ function network(){
  let msg=mode==='ub'?'该方向的 8 张同编号卡各收到 3/3 个回复。':mode==='eth'?!arr?'126 的 8 个 bond 未配置 IPv4，无法测试该组 ETH。':val==='5/8'?'127 的 bond5、6 未见默认路由，128 的 bond7 无链路。':'复测未收到回复，物理端口 UP 不能证明跨机可达。':!arr?'该机器对未进行 HCCL 压测。':'每卡三轮均值，展开下方逐轮数据可查看明细。';
  $('pick').innerHTML='<div class="line"><b>'+from+' → '+to+'</b>'+tag(val+(mode==='hccl'&&arr?' GB/s':''),cls)+'<button id="flip">反向查看 ⇄</button></div><div class="cardstrip">'+ids.map(i=>'<span class="'+(!arr?'na':mode==='hccl'||arr[i]==='3/3'?'good':'bad')+'"><b>NPU '+i+'</b>'+(arr?arr[i]:'—')+'</span>').join('')+'</div><p>'+msg+'</p>';
  $('flip').onclick=()=>choose(to,from);
- $('netnote').textContent=({ub:'正式测试共 96 个方向，288/288 个 64 字节探测包收到回复。只覆盖同编号卡的原生 UB 测试端点，连线表示端到端可达性，不代表直连布线。',eth:'显示延长等待时间后的复测记录，每卡每方向发送 3 包。首轮 128 → 127 的 0、1、3、4 卡各收到 2 包，复测均收齐。129 与 127、128 之间复测均无回复。',hccl:'仅 126 ↔ 127 完成双向 HCCL 测试。绿色连线表示有实测数据，灰色虚线表示没有带宽记录。'})[mode];
+ $('netnote').textContent=({ub:'正式测试共 96 个方向，288/288 个 64 字节探测包收到回复。只覆盖同编号卡的原生 UB 测试端点，连线表示端到端可达性，不代表直连布线。',eth:'显示延长等待时间后的复测记录，每卡每方向发送 3 包。首轮 128 → 127 的 0、1、3、4 卡各收到 2 包，复测均收齐。129 与 127、128 之间复测均无回复。',hccl:'矩阵为逐对单向均值。126 ↔ 127 的 8 对并发双向合计为 3000.61 GB/s。绿色连线表示有实测数据，灰色虚线表示没有带宽记录。'})[mode];
  graph();
 }
 $('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;if(mode==='hccl'){from=126;to=127}else if(mode==='eth'){from=127;to=128}network()}};
@@ -314,5 +354,124 @@ $('filter').onchange=()=>{chosen=[+$('filter').value||126,0];drawPorts()};
 $('abnormal').onclick=()=>{problems=!problems;$('abnormal').setAttribute('aria-pressed',problems);drawPorts()};
 $('hosts').onclick=e=>{if(e.target.dataset.host){$('filter').value=e.target.dataset.host;$('filter').onchange()}};
 drawPorts();
+</script>
+<script type="application/json" id="pairs8">{"edges":{"126":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"127":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"128":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]],"129":[[0,7,1,7],[0,6,2,6],[0,5,3,5],[0,4,4,4],[0,3,5,4],[0,2,6,4],[0,1,7,4],[1,5,2,5],[1,6,3,6],[1,4,4,3],[1,3,5,3],[1,2,6,3],[1,1,7,3],[2,7,3,7],[2,4,4,2],[2,3,5,2],[2,2,6,2],[2,1,7,2],[3,4,4,1],[3,3,5,1],[3,2,6,1],[3,1,7,1],[4,7,5,7],[4,6,6,6],[4,5,7,5],[5,5,6,5],[5,6,7,6],[6,7,7,7]]},"bench":[[{"window":[0.62837192,0.62846913],"skew":[1.56696,0.53324],"total":1749.507772602928,"per":[219.44104292768256,219.52822487285547,219.09915363061413,219.2195006545612,218.76222086474576,219.68087668681758,219.21662996652898,220.0776693571729]},{"window":[0.62857888,0.63082508],"skew":[1.61429,1.48773],"total":1742.9738649198919,"per":[217.98409689225807,219.17895085266906,219.2316380971085,218.69945406351184,218.12433650353486,218.01140969750813,218.58570168572305,219.34387954737446]},{"window":[0.62835699,0.62925262],"skew":[1.66784,1.40717],"total":1747.3294394483412,"per":[218.4744499576917,219.64710967117708,219.31306468597458,218.98134956186982,218.78757659792439,219.40205727072652,218.99859369453887,220.0975291734338]}],[{"window":[0.62768131,0.62865317],"skew":[1.60471,1.50042],"total":1748.9955992363803,"per":[219.4383661399169,218.82515261435157,219.31815673111203,218.62937090987444,219.26980758911918,219.5871635179352,219.21423836667557,219.4972249887164]},{"window":[0.62962855,0.62908623],"skew":[1.62528,1.5103],"total":1746.286167893753,"per":[219.67573618424655,219.32632549535228,218.73459429970185,219.06636829379084,219.22601155574242,219.35170364427125,219.2147173817652,219.65483605831636]},{"window":[0.62868147,0.62979362],"skew":[1.4974,0.53034],"total":1745.8284632607106,"per":[219.335226431194,218.71953927995085,218.4124798637543,218.90273162395607,218.9651163194921,218.66855905932093,218.85680980680883,219.45375155324507]}],[{"window":[0.73365124,0.73097849],"skew":[1.623,1.45335],"total":1498.6843445885813,"per":[188.31124599241255,188.21446066108425,187.33554307357267,188.15587205215658,188.23488686824587,188.71768524462522,188.45248014278621,188.94490592117617]},{"window":[0.73116633,0.73182998],"skew":[1.24212,1.76361],"total":1502.4140276078879,"per":[188.1420998272006,188.97202542650064,189.36636060655894,187.80175345098598,188.69984851724232,189.6749147757097,189.15541021967502,188.900997093962]},{"window":[0.73216788,0.73309819],"skew":[1.5834,1.15794],"total":1499.8149535412167,"per":[188.65697799006668,188.33996212918245,187.6855639710782,187.7734602954271,188.31722693866107,189.13170474796854,188.4643647456072,188.65999753438828]}]]}</script>
+<script>
+(()=>{
+const all8=JSON.parse($('pairs8').textContent), E=all8.edges, B=all8.bench;
+const labels8=[...dirs,'126 ↔ 127 双向合计'],mult=m=>m===2?2:1;
+const means=B.map((a,m)=>avg(a.map(r=>r.total))*mult(m));
+const row=a=>'<tr><th>'+a[0]+'</th>'+a.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const body=a=>'<tbody>'+a.map(row).join('')+'</tbody>';
+$('summary8').innerHTML=means.map((v,m)=>'<div class="stat8"><b>'+labels8[m]+'</b><div class="total8">'+f(v)+' <small>GB/s</small></div><small>'+(m===2?'8 对同时收发':'8 对同时单向传输')+'</small></div>').join('');
+$('rounds8').innerHTML=head(['模式 · 整机 GB/s','第 1 轮','第 2 轮','第 3 轮','三轮均值'])+body(B.map((a,m)=>[labels8[m],...a.map(r=>f(r.total*mult(m))),f(means[m])]));
+$('individual8').innerHTML=head(['每对 · GB/s',...npu])+body(B.map((a,m)=>[labels8[m],...ids.map(i=>f(avg(a.map(r=>r.per[i]))*mult(m)))]));
+const details8=B.flatMap((a,m)=>a.map((r,j)=>[labels8[m],j+1,...r.window.map(v=>(1000*v).toFixed(3)),...r.skew.map(v=>v.toFixed(3)),(Math.max(...r.window)*1000).toFixed(3),f(r.total*mult(m)),...r.per.map(v=>f(v*mult(m)))]));
+const ht=['模式','轮次','126 用时 ms','127 用时 ms','126 起跑差 ms','127 起跑差 ms','公共窗口 ms','整机 GB/s'];
+$('windows8').innerHTML=head(ht)+body(details8.map(r=>r.slice(0,8)));
+$('csv8').onclick=()=>csv('A5-126-127-8pairs',[ht.concat(npu.map(n=>n+' 对 GB/s')),...details8]);
+let focus8=0,portMode=false,host8=127,peer8=1;
+const blue='#265ec5',green='#007c6a',red='#b52039',orange='#a54708',purple='#753db1',ink='#14365c',gray='#526983';
+const coords=[[211,151],[340,94],[475,94],[604,151],[604,315],[475,372],[340,372],[211,315]];
+const label=(x,y,t,s=15,c=ink,w=500)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+s+'" font-weight="'+w+'">'+t+'</text>';
+const rect=(x,y,w,h,fill,stroke)=>'<rect class="box" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4" rx="9"/>';
+const line=(d,c,w=2,dash='none')=>'<path class="arc" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const clickable=(key,t,v)=>'<g role="button" tabindex="0" style="cursor:pointer" data-'+key+' aria-label="'+t+'"><title>'+t+'</title>'+v+'</g>';
+function link8(h,i,j){
+ const edge=E[h].find(([a,p,b])=>a===i&&b===j||a===j&&b===i);
+ const [,p,,q]=edge[0]===i?edge:[j,edge[3],i,edge[1]];
+ const read=(a,b)=>D[h]?.mesh.find(r=>r[0]===a&&r[2]===b);
+ const t=read(i,j),r=read(j,i);
+ return {ports:'1/'+p+' ↔ 1/'+q,full:h+' · NPU '+i+' (1/'+p+') ↔ NPU '+j+' (1/'+q+')',rate:t?f(t[4])+' / '+f(r[5]):'峰值未测'};
+}
+function machine8(h){
+ const X=x=>h%2?1920-x:x;
+ const p=coords.map(([x,y])=>[X(x),y]),[cx,cy]=p[focus8];
+ const bw=D[h]?.rows[3][0],low=i=>bw&&bw[i]<D[h].rows[4][2]*limits[4]/100;
+ let s=label(X(76),29,h+' · '+chip(h),19,ink,700);
+ s+=label(X(765),29,portMode?'所选口 ↔ 对端口':bw?'本端 TX / RX · GB/s':'机内峰值未测',15,gray,600);
+ const cpu=X(76),box=X(765);
+ for(const [socket,y,bus,sgn] of [[1,151,44,1],[0,315,422,-1]]){
+  s+=line('M'+X(146)+' '+y+'H'+X(154)+'V'+bus+'H'+X(604),'#82a6e9',2.3);
+  s+=rect(cpu,y,138,56,'#eff5ff','#85a5e8')+label(cpu,y-4,'CPU '+socket,17,blue,700)+label(cpu,y+17,socket?'逻辑核 288–383':'逻辑核 96–191',14,ink);
+  for(let i=socket?0:4;i<(socket?4:8);i++){
+   const [x,v]=p[i],c=low(i)?red:blue;
+   s+=line('M'+x+' '+bus+'V'+v,c,low(i)?3.6:1.6);
+   s+='<circle cx="'+x+'" cy="'+bus+'" r="3.4" fill="'+c+'"/>';
+   if(low(i))s+=rect(x,bus+sgn*34,92,26,red,red)+label(x,bus+sgn*34+5,'D2H '+f(bw[i]),14,'#fff',700)
+  }
+ }
+ s+=line('M'+cpu+' 179V287','#4d859a',2,'5 5')+rect(cpu,233,113,49,'#e9f5fa','#a1cad8')+label(cpu,228,'HCCS',15,ink,650)+label(cpu,248,'示意 · 未测',14);
+ for(const [a,u,b,v] of [...E[h]].sort((q,r)=>Number([r[0],r[2]].includes(focus8))-Number([q[0],q[2]].includes(focus8)))){
+  const on=a===focus8||b===focus8,i=b===focus8?b:a,j=b===focus8?a:b,L=link8(h,i,j);
+  const d='M'+p[a].join(' ')+' L'+p[b].join(' ');
+  s+=clickable('edge="'+h+'-'+i+'-'+j+'"',L.full+' · '+L.rate,line(d,'transparent',10)+line(d,on?green:'#badad9',on?2.7:1.35));
+ }
+ const ub=ids.map(i=>status(h,focus8,'0/'+(i+1))),eth=[8,9].map(i=>status(h,focus8,'1/'+i));
+ const down=ub.filter(x=>x==='bad').length,drop=ub.filter(x=>x==='warn').length;
+ const lane=X([275,407,407,670,670,407,407,275][focus8]);
+ for(const [y,c,upper] of [[154,purple,true],[312,orange,false]]){
+  const gap=upper?54:412,goUp=focus8<4;
+  const stem=goUp===upper?'M'+(cx+(h%2?-51:51))+' '+cy:'M'+cx+' '+(cy+(goUp?15:-15))+'H'+lane;
+  s+=line(stem+'V'+gap+'H'+X(677+(upper?0:8))+'V'+y+'H'+box,c,2.1);
+  s+=rect(box,y,148,94,upper?'#f6f0ff':'#fff6ed',c);
+  s+=label(box,y-20,'NPU '+focus8+(upper?' · 出框 UB':' · ETH'),16,c,700);
+  s+=label(box,y+5,upper?'0/1–8 · '+(8-down)+'/8 通':'1/8 '+(eth[0]==='good'?'✓':'×')+'　1/9 '+(eth[1]==='good'?'✓':'×'),15,ink,600);
+  s+=label(box,y+29,upper?drop?drop+' 口降宽':down?'0/7、8 未通':'全宽 400G × 8':eth.every(v=>v==='bad')?'无链路':'每通口 200 Gbps',14,upper?(drop||down)?orange:gray:eth.includes('bad')?orange:gray);
+ }
+ for(const [i,[x,y]] of p.entries()){
+  const active=i===focus8,L=active?null:link8(h,focus8,i),state=health(h,i);
+  const subtitle=active?'当前卡 · 7/7 通':portMode?L.ports:L.rate;
+  const tail=active?state==='OK'?'主机口 2/2 通':state:portMode?'400 Gbps ×4':L.ports;
+  let card=rect(x,y,118,70,active?'#204fae':'white',state==='Critical'||low(i)?red:state==='Warning'?orange:active?blue:'#81a6c7');
+  card+=label(x,y-13,'NPU '+i,16,active?'white':ink,700)+label(x,y+7,subtitle,14.5,active?'white':!bw&&!portMode?gray:green,600)+label(x,y+26,tail,14,active?'white':gray);
+  if(state!=='OK'||low(i))card+='<circle cx="'+(x-52)+'" cy="'+(y-29)+'" r="10" fill="'+(state==='Warning'?orange:red)+'"/>'+label(x-52,y-24,'!',15,'white',750);
+  s+=clickable('card="'+h+'-'+i+'"',h+' · NPU '+i+' · '+state+(bw?' · 并发 D2H '+f(bw[i])+' GB/s':''),card);
+ }
+ return s;
+}
+function center8(first){
+ const a=first?126:128,b=a+1;
+ let v=rect(960,232,222,358,'white','#cfdeef')+label(960,88,a+' ↔ '+b,22,ink,700);
+ v+=label(960,120,'原生 UB · 双向 8/8 通',16,green,700);
+ v+=line('M866 140H1054','#dde8f5',1.5)+label(960,171,'NPU '+focus8+' ↔ NPU '+focus8+' · 逐对',16,gray,600);
+ if(first){
+  v+=label(960,199,'→ '+f(rates[0][focus8])+'　← '+f(rates[1][focus8]),17,blue,700);
+  v+=label(960,238,'8 对并发 · 分向测试',16,gray,600);
+  v+=label(960,265,'→ '+f(means[0]),19,blue,700)+label(960,291,'← '+f(means[1]),19,blue,700);
+  v+=line('M866 310H1054','#dde8f5',1.5)+label(960,339,'8 对同时收发 · 合计',16,green,650)+label(960,379,f(means[2]),29,green,750);
+ }else{
+  v+=label(960,204,'HCCL 未测',19,gray,650)+line('M866 229H1054','#dde8f5',1.5);
+  v+=label(960,267,'8 对并发 · 未测',18,red,700)+label(960,302,'129 · NPU 0 Critical',16,red,650)+label(960,329,'thermal_trip',16,red,600)+label(960,370,'128 · NPU 4、5 降宽',16,orange,600)
+ }
+ return v;
+}
+function read8(){
+ const L=link8(host8,focus8,peer8);
+ $('innerRead').innerHTML='<b>'+L.full+'</b><span>本端 TX / RX　'+L.rate+(D[host8]?' GB/s':'')+'</span><span>CPU '+(focus8<4?1:0)+' · '+health(host8,focus8)+'</span><button id="locate8">查看该卡端口 ↓</button>';
+ $('locate8').onclick=()=>{chosen=[host8,focus8];problems=false;$('abnormal').setAttribute('aria-pressed','false');$('filter').value=String(host8);drawPorts();location.hash='portbox';$('portbox').scrollIntoView()};
+}
+function render8(){
+ $('inBW').setAttribute('aria-pressed',!portMode);$('inPort').setAttribute('aria-pressed',portMode);
+ $('cardTabs').innerHTML=ids.map(i=>'<button data-n="'+i+'" aria-pressed="'+(i===focus8)+'">NPU '+i+'</button>').join('');
+ const key=[[64,blue,'CPU 亲和'],[315,green,'机内 Mesh'],[561,purple,'出框 UB'],[790,orange,'ETH 成员口'],[1060,red,'并发 D2H 低于 '+f(limits[4]*0.5)+' GB/s'],[1515,gray,'HCCL 有效载荷 · GB/s']];
+ $('innerMap').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 958" font-family="Segoe UI, Microsoft YaHei, sans-serif" aria-label="四台机器 CPU 亲和与八卡全互连拓扑">'+
+ [126,128].map((h,j)=>'<g transform="translate(0 '+(j*450)+')">'+machine8(h)+machine8(h+1)+center8(!j)+'</g>').join('')+
+ line('M16 449H1904 M16 900H1904','#cedcec',1.5)+key.map(([x,c,t],j)=>line('M'+x+' 930h38',c,3)+label(x+(j===4?158:j===5?143:100),936,t,16,c,650)).join('')+'</svg>';
+ read8()
+}
+function select8(i){focus8=i;peer8=i?0:1;render8()}
+$('cardTabs').onclick=e=>{if(e.target.dataset.n!==undefined)select8(+e.target.dataset.n)};
+$('innerMap').onclick=e=>{
+ const g=e.target.closest('g[role="button"]');if(!g)return;
+ if(g.dataset.card){const [h,i]=g.dataset.card.split('-').map(Number);host8=h;select8(i)}
+ else{[host8,focus8,peer8]=g.dataset.edge.split('-').map(Number);render8()}
+};
+$('innerMap').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('innerMap').onclick(e)}};
+$('inBW').onclick=()=>{portMode=false;render8()};$('inPort').onclick=()=>{portMode=true;render8()};
+$('inSave').onclick=()=>download('A5-126-129-NPU'+focus8+'-'+(portMode?'ports':'peaks')+'.svg',$('innerMap').firstElementChild.outerHTML,'image/svg+xml');
+$('limits').addEventListener('input',render8);$('limits').addEventListener('click',e=>{if(e.target.id==='reset')render8()});
+render8();
+})();
 </script>
 </body></html>
