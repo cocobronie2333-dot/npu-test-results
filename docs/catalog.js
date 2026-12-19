@@ -1,6 +1,14 @@
 const reports = [
   {
     category: ["池化", "绿区", "A5"],
+    name: "池化-绿区-A5-129 · MemCache KV 回载专题",
+    model: "Ascend 950PR / 950DT",
+    configuration: "从 CPU DRAM 到 NPU HBM · 三种回载路径、Standalone、Local URMA 与切片模拟",
+    snapshot: "2026-12-19 20:57",
+    path: "reports/a5-129-memcache-kv-paths-20261219.html"
+  },
+  {
+    category: ["池化", "绿区", "A5"],
     name: "池化-绿区-A5-129 · Kimi K3 性能波动分析",
     model: "Ascend A5",
     configuration: "四机 32 卡 · rank 24 · MemCache、GMM、HBM 与设备日志",
