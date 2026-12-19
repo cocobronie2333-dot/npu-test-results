@@ -1,5 +1,13 @@
 const reports = [
   {
+    category: ["池化", "绿区", "A5"],
+    name: "池化-绿区-A5-126-127-128-129",
+    model: "Ascend 950DT / 950PR",
+    configuration: "四机 32 卡 · UB 互通与 HCCL 带宽",
+    snapshot: "2026-12-19 17:31",
+    path: "reports/a5-126-127-128-129-20261219.html"
+  },
+  {
     category: ["池化", "蓝区", "A5"],
     name: "池化-蓝区-A5-52-51",
     model: "Atlas 850E",
