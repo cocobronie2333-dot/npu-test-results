@@ -195,13 +195,13 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 </details>
 </article>
 <article id="hardware"><div class="intro"><div class="cap">02　/　四机拓扑 · IN_PROCESS 与 STANDALONE</div><h2>从主机 DRAM 跟到消费卡 HBM</h2>
-<p>默认循环播放三种场景。点击 <b>原生 UB</b> 或 <b>UBoE</b> 可固定到跨机回载，保留机组和消费卡，再切换部署方式对照。选 127 → 128 的 NPU 0–4，可查看 UBoE 逐卡收发实测值。</p></div><div id="kv-transfer" class="demo">
+<p>选中 <b>② 同机其他 rank</b>，再点 <b>原生 UB</b> 或 <b>UBoE</b> 对照 peer 通道。切到 Standalone 可观察本机共享映射的变化。跨机请选 ③，127 → 128 的 NPU 0–4 有独立的 UBoE 写带宽测试。</p></div><div id="kv-transfer" class="demo">
 <div class="deployment">
 <div id="kv-deploy" role="group" aria-label="切换部署方式"><button type="button" aria-pressed="true">IN_PROCESS</button><button type="button" aria-pressed="false">STANDALONE</button></div>
 <span id="kv-deploy-note"></span>
 <label hidden>演示视角<select id="kv-view"><option value="origin">按原 KV 来源对照</option><option value="socket">按插槽演示</option></select></label>
 </div>
-<div class="netbar"><b>跨机协议</b><div id="kv-network" role="group" aria-label="跨机协议">
+<div class="netbar"><b>URMA 协议</b><div id="kv-network" role="group" aria-label="URMA 协议">
 <button type="button" aria-pressed="true">原生 UB</button><button type="button" aria-pressed="false">UBoE</button></div>
 <span id="kv-network-note"></span><button type="button" id="kv-sample" hidden>看 127 → 128 已通卡对</button>
 <a href="https://cocobronie2333-dot.github.io/npu-test-results/reports/a5-126-127-128-129-20261219.html#uboe" target="_blank" rel="noopener">UBoE 巡检 ↗</a></div>
@@ -215,7 +215,8 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 <div class="bar"><div id="kv-tabs" role="group" aria-label="消费端 NPU"></div><span class="right" id="kv-ports">选择连线查看两端端口</span></div>
 <div class="flow"><b id="kv-path"></b><small id="kv-explain"></small></div>
 <div id="kv-base"></div>
-<div class="legend-line"><b>● 橙色圆点表示 KV 回载方向</b>　紫色走原生 UB，棕色走 UBoE。虚线表示巡检时未通或未配置，动画假设网络恢复。线条表示逻辑路径，动画速度不代表实测带宽。</div>
+<div class="legend-line"><b>● 橙点沿 KV 返回方向移动</b>　绿色为机内 Mesh 示意，紫色为出框 UB，棕色为 UBoE。虚线表示互通未验证或巡检未通。图示为逻辑路径，动画速度不代表实测带宽。</div>
+<div id="kv-speed" class="note" hidden></div>
 <p id="kv-stat"></p>
 <div class="compare"><div id="kv-a"><b>IN_PROCESS · 验证日志</b><span></span></div><div id="kv-b"><b>STANDALONE · 源码推演</b><span></span></div></div>
 <div class="note">字节量来自 R1 B4 的 IN_PROCESS 验证日志。Standalone 对照假设每段 KV 所在机器不变、每机一个 Provider 且本机共享映射成功，未实测其流量和时延。图中的 3000.61 和 1202.10 GB/s 为 8 对 HCCL 同时收发合计，不能替代 KV 回载带宽。</div>
@@ -223,11 +224,18 @@ footer{padding:6px 0 35px}.cite{color:#476475;font-size:13px}.cite li{margin:8px
 <div class="proof"><div><b>IN_PROCESS 已确认 · 源、目的和传输协议</b>两轮配置中的外池 HBM 容量为 0。凌晨 B4 与下午 R1 B1、B4 均核对到 32 个 HOST 窗口。R1 四机的 32 个 worker 初始化日志均记录 device_urma 选择 UBC_CTP。动画展示 READ 返回的 KV 数据方向。</div>
 <div><b>示意 · CPU 插槽和物理路由</b>原图蓝线是 CPU 亲和关系。默认按亲和插槽画 DRAM。勾选跨插槽后，演示从另一侧 DRAM 经 HCCS 取数的假设。128、129 的映射记录没有给出逐页 NUMA 归属，HCCS 标记为未测，Mesh 和出框 UB 也缺少逐次传输的端口轨迹。</div></div>
 <p>图中按原巡检图的 NPU 0 视角起播，选择其他卡会切换目标。经过来源 NPU 的图标只表示相应通信端点。源码中的已注册 READ 描述符直接指定远端源地址和本地目的地址，没有要求先把 KV 完整写入来源卡 HBM。选择 UBoE 时，动画沿 NPU 的 ETH 成员口组、以太网和对端端口组传输。图中的 bond 表示逻辑接口，具体走哪个成员口、经过哪些交换机尚未追踪。</p>
+<details id="kv-peer-proof"><summary>同机读取其他 rank 的 KV，启用 UBoE 后还会选 Mesh 吗？</summary>
+<p><b>在本版 IN_PROCESS + device_urma 中，同机其他 rank 和跨机 rank 共用初始化选定的协议。</b> 以 129 号机的模型 rank 24 从 rank 27 读取为例，池编号分别为 2 和 5。源、目的组成的 (5, 2) 进入 peer READ 分支。若双方选中 UBoE 且成功建链，rank 24 通过该 UBoE 通道读回数据。MemFabric 没有按“同一台机器”重新选择 UBC_CTP 的步骤。</p>
+<ol><li><code>hybm_data_op_device_urma.cpp:909–912、762</code> 仅 (当前 rank, 当前 rank) 可直接进入本地分支。混合批次在 <code>device_urma_transport_manager.cpp:2716–2722</code> 拆出本地片段，其余按 remoteRank 归组。本 rank 仍可走本地 H2D，Standalone 的同机共享映射也有独立本地分支。</li>
+<li><code>device_urma_transport_manager.cpp:327–366、523、588–601</code> 在设备初始化时选择协议。板型支持且未被显式覆盖时，<code>MF_DEVICE_URMA_ENABLE_UBOE=1</code> 使管理器选择 UBoE 并构造 IP 端点。第 770–790 行的多端点分支要求 UBC_CTP，UBoE 使用单个本地端点。<code>hybm_urma_common.cpp:98、122</code> 将其映射为 COMM_PROTOCOL_UBOE。</li>
+<li><code>device_urma_transport_manager.cpp:2032–2037、2100、2144、2765–2777</code> 建链跳过自身，按 peer rank 创建 HCOMM 通道。回载按 rank 取已有通道，通道未就绪时返回未连接。<code>hybm_batch_transfer.cc:272</code> 沿提交的通道传输。</li></ol>
+<p>以上依据本地 MemFabric <code>e36f87d</code>。这次 R1 实测使用 UBC_CTP。同机 UBoE 尚无 KV READ 实测，也没有逐跳物理轨迹。无法仅凭协议名断言一定经过外部交换机，或完全排除底层机内转发。129 的跨机网关 ARP 结果不能直接判定本机两个端点能否互通。</p>
+<p><b>理论值怎么算？</b> 单个已连通 ETH 成员口为 200 Gbps，即单向 25 GB/s。两口同时有效且 bond 上报 400 Gbps 时，单向聚合上限为 50 GB/s。图中取两端上报速率的较小值除以 8。129 的 bond 上报 200 Gbps，即使两个成员口都显示 UP，也按 25 GB/s 标注。单条流未必用满聚合带宽，协议开销和共享链路还会降低有效吞吐。</p></details>
 <details id="kv-uboe"><summary>跨机 UB 不通或降宽时，会自动切换到 UBoE 吗？</summary>
 <p><b>本次核对的 MemFabric device_urma 实现没有这条自动切换逻辑。</b> R1 中 129 号机 NPU 0 的初始化记录为 <code>mainboardId=39</code>、<code>selected protocol=UBC_CTP</code>。板型支持 UBoE 只表示可以选用该协议。ETH 成员口亮起或原生 UB 端口降宽，都不能证明 KV 流量已经改走 UBoE。</p>
-<p>动画里的协议按钮用于手动对比两种配置。图中原生 UB 对应本轮使用的 UBC_CTP。UBoE 通过设备的 IP 端点通信，两端各画一组 ETH 成员口。按 <code>device_urma_transport_manager.cpp:636–649</code> 和 <code>urma_topo_helper.cpp:82</code>，设备地址可通过对应的 bond 查询。图中采用同号卡、逻辑卡号与物理号一致的例子。</p>
+<p>动画里的协议按钮用于手动对比两种配置。图中原生 UB 对应本轮使用的 UBC_CTP。UBoE 通过设备的 IP 端点通信，两端各画一组 ETH 成员口。按 <code>device_urma_transport_manager.cpp:636–649</code> 和 <code>urma_topo_helper.cpp:82</code>，设备地址可通过对应的 bond 查询。跨机采用同号卡示例，同机采用不同卡。图中假设逻辑卡号与物理号一致。</p>
 <p>12 月 19 日巡检中仅 127 ↔ 128 的 0–4 卡完成 UBoE 收发。图中列出单卡单向的 URMA <code>write_bw</code> 结果，2、3 卡正向偏低。KV 回载由消费端发起 READ，图中橙点表示返回的数据。该测试仅用于说明网络互通情况，未测 MemCache 经 UBoE 的实际 READ 带宽。</p>
-<p>在支持的板型上，通信双方需在初始化前显式配置 <code>MF_DEVICE_URMA_ENABLE_UBOE=1</code>，并具备可用的 UBoE 地址和网络条件。此时跨机 device_urma 优先选择 UBoE。若两端选用不同协议，Standalone 的候选卡检查会拒绝该组合。重新准备通道、换一张同协议的可达卡和切换协议是不同操作。</p>
+<p>在支持的板型上，通信双方需在初始化前显式配置 <code>MF_DEVICE_URMA_ENABLE_UBOE=1</code>，并具备可用的 UBoE 地址和网络条件。此时 device_urma 的 peer 通道优先选择 UBoE。若两端选用不同协议，Standalone 的候选卡检查会拒绝该组合。重新准备通道、换一张同协议的可达卡和切换协议是不同操作。</p>
 <p class="note">核对 <code>device_urma_transport_manager.cpp:91、327–366、523、900–911</code>。Standalone 本机 Local URMA 单独指定 UBC_CTP，见 <code>hybm_local_copy_urma_engine.cpp:131</code>。此结论限于当前版本的 MemFabric 协议选择，无法据此判断其他通信库或交换网络内部的路由。</p></details>
 <details><summary>Standalone 的两种本机来源为什么会走同一条线？跨机又怎样选卡？</summary>
 <p>按原 KV 来源对照时，①、②沿用融合部署的归属标签。独立部署下，两个来源都由本机 Provider 提供 DRAM，Proxy 先建立共享映射，回载时目标卡可以直接读本机内存。映射不额外复制一份 KV。切到“按插槽演示”，可分别观察同插槽、本机跨插槽与跨机三条路线。插槽只用于示意，无法从原 rank 推出页所在的插槽。</p>
@@ -409,13 +417,19 @@ function machine8(h,right){
  const down=ub.filter(x=>x==='bad').length,drop=ub.filter(x=>x==='warn').length;
  const lane=X([275,407,407,670,670,407,407,275][focus8]);
  for(const [y,c,upper] of [[154,purple,true],[312,orange,false]]){
+  if(right&&peerEo()&&topology().some(([a,b])=>a===left&&b===h)){
+   const i=upper?focus8^3:focus8;
+   s+=rect(box,y,148,94,'#fff6ed',orange)+label(box,y-19,(upper?'源':'目标')+' · NPU '+i,17,orange,700)+
+      label(box,y+5,'UBoE · bond'+i,15,ink,650)+label(box,y+29,bondText(h,i),15,gray,600);
+   continue;
+  }
   const gap=upper?54:412,goUp=focus8<4;
   const stem=goUp===upper?'M'+(cx+(right?-51:51))+' '+cy:'M'+cx+' '+(cy+(goUp?15:-15))+'H'+lane;
   s+=line(stem+'V'+gap+'H'+X(677+(upper?0:8))+'V'+y+'H'+box,c,2.1);
   s+=rect(box,y,148,94,upper?'#f6f0ff':'#fff6ed',c);
   s+=label(box,y-20,'NPU '+focus8+(upper?' · 出框 UB':uboe?' · UBoE':' · ETH'),16,c,700);
   s+=label(box,y+5,upper?'0/1–8 · '+(8-down)+'/8 通':'1/8 '+(eth[0]==='good'?'✓':'×')+'　1/9 '+(eth[1]==='good'?'✓':'×'),15,ink,600);
-  s+=label(box,y+29,upper?drop?drop+' 口降宽':down?'0/7、8 未通':'全宽 400G × 8':uboe?'ETH · bond'+focus8:eth.every(v=>v==='bad')?'无链路':'每通口 200 Gbps',14,upper?(drop||down)?orange:gray:eth.includes('bad')?orange:gray);
+  s+=label(box,y+29,upper?drop?drop+' 口降宽':down?'0/7、8 未通':'全宽 400G × 8':uboe?'bond'+focus8+' · '+bondText(h,focus8):eth.every(v=>v==='bad')?'无链路':'每通口 200 Gbps',14,upper?(drop||down)?orange:gray:eth.includes('bad')?orange:gray);
  }
  for(const [i,[x,y]] of p.entries()){
   const active=i===focus8,L=active?null:link8(h,focus8,i),state=health(h,i);
@@ -430,6 +444,24 @@ function machine8(h,right){
 }
 // 12/19 巡检 01C，127 → 128 和反向逐卡 write_bw，单位 GB/s。
 const eoRates=[['23.38','22.55'],['22.40','23.03'],['0.0089','22.69'],['0.0068','23.05'],['23.10','22.22']];
+// 01B reports negotiated bond speeds separately from the member port flags.
+function bondGbps(h,n){
+ if(h===128&&n===7)return 0;
+ return h===129||(h===126&&n===5)||(h===128&&n===6)?200:400;
+}
+function bondText(h,n){const v=bondGbps(h,n);return v?v+' Gbps':'无链路'}
+function ceiling(a,i,b,j){return Math.min(bondGbps(a,i),bondGbps(b,j))/8}
+function peerEo(){return uboe&&mode===1&&!standalone}
+function peerPanel(h){
+ const src=focus8^3,limit=ceiling(h,src,h,focus8);
+ const items=[
+  [89,h+' · 同机跨 rank',20,ink],[122,'device_urma READ',16,orange],
+  [173,'bond'+src+' → bond'+focus8,19,ink],[206,'UBoE 逻辑通道',16,orange],
+  [252,'单向理论线速上限',15,gray],[287,limit?limit+' GB/s':'当前无链路',24,orange],
+  [339,'互通及回载未测',16,ink],[375,'物理路由待验证',15,gray]];
+ return rect(960,232,222,358,'white','#e8d3bd')+line('M866 140H1054 M866 309H1054','#e8d3bd',1.5)+
+  items.map(([y,t,s,c])=>label(960,y,t,s,c,650)).join('');
+}
 function eoInfo(a,b,n){
  if(a===126)return {status:'未配置',why:'126 无 IPv4 / EID'};
  if(b===129)return {status:'IP 双向 0/8',why:n===7?'128 的 bond7 断链':'129 网关 ARP 未解析'};
@@ -437,6 +469,7 @@ function eoInfo(a,b,n){
  return {status:'IP 双向 5/8',rate:eoRates[n],low:n===2||n===3};
 }
 function center8(a,b){
+ if(peerEo()&&a===left)return peerPanel(b);
  const first=a===126;
  let v=rect(960,232,222,358,'white','#cfdeef')+label(960,88,a+' ↔ '+b,22,ink,700);
  if(uboe){
@@ -451,7 +484,8 @@ function center8(a,b){
    v+=label(960,203,e.why,16,orange,650)+label(960,233,'未测 UBoE 带宽',16,gray,600);
    v+=label(960,260,'虚线 · 假设恢复',16,orange,650);
   }
-  return v+label(960,293,'以太网 · UBoE',18,orange,700)+label(960,359,'KV READ 路径示意',16,ink,600)+label(960,385,'回载带宽未测',15,gray,500);
+  const limit=ceiling(a,focus8,b,focus8);
+  return v+label(960,293,'以太网 · UBoE',18,orange,700)+label(960,357,limit?'单向理论 ≤ '+limit+' GB/s':'当前无链路',16,ink,650)+label(960,385,'KV READ 未测',15,gray,500);
  }
  if(a===127||b-a!==1){
   return v+label(960,120,'原生 UB · 双向 8/8 通',16,green,700)+
@@ -501,15 +535,16 @@ function selectProtocol(eo){
 }
 function updateNetwork(far,a,b){
  const e=eoInfo(a,b,focus8),failed=uboe&&!e.rate;
- root.dataset.eo=uboe&&far?'on':'off';
+ root.dataset.eo=uboe&&(far||peerEo())?'on':'off';
  const note=$('network-note');
  note.dataset.level=uboe&&far&&(failed||e.low)?'warn':'';
- note.textContent=!far?'选择协议可直接查看跨机回载。本机路径不变。':
+ note.textContent=peerEo()?'同机 peer 采用 UBoE，虚线表示互通与物理路由未核实。':
+  !far?mode===1?(standalone?'同机共享映射成功后走本地 H2D。':'同机 peer 选用 UBC_CTP，按 Mesh 示意。'):'本地复制不使用 peer 通道。':
   !uboe?'UBC_CTP · 走上方出框 UB，双向探测已通。':
   failed?e.why+'，虚线按恢复后演示。':
   'URMA 收发已测'+(e.low?'，正向偏低':'')+'。KV 回载为示意。';
  $('sample').hidden=!uboe||!far||!failed;
- $('a').querySelector('b').textContent=far&&uboe?'IN_PROCESS · UBoE 推演':a===127||b-a!==1?'IN_PROCESS · 路径示意':'IN_PROCESS · 验证日志';
+ $('a').querySelector('b').textContent=uboe&&(far||mode===1)?'IN_PROCESS · UBoE 推演':a===127||b-a!==1?'IN_PROCESS · 路径示意':'IN_PROCESS · 验证日志';
  return failed;
 }
 let left=128,mode=0,auto=true,playing=true,idx=0,visible=false,last=0,frame=0,elapsed=0,svg;
@@ -529,14 +564,15 @@ const params=new URLSearchParams(location.search);
 if(params.get('view')==='socket')$('view').value='socket';
 if(params.get('scene')==='peer'){mode=1;auto=false}
 if(params.get('protocol')==='uboe'||params.get('scene')==='cross'){
- selectProtocol(params.get('protocol')==='uboe');mode=2;auto=false;
+ selectProtocol(params.get('protocol')==='uboe');mode=params.get('scene')==='peer'?1:2;auto=false;
  const pair=params.get('pair');
- setPair([...$('pair').options].some(opt=>opt.value===pair)?pair:uboe?'127':'128');
+ setPair([...$('pair').options].some(opt=>opt.value===pair)?pair:uboe&&mode===2?'127':'128');
 }
 deploy(params.get('deploy')==='standalone');
 document.dispatchEvent(new CustomEvent('kv-deployment',{detail:Number(standalone)}));
 function base(){
  svg=drawBase();
+ svg.dataset.peerEo=String(peerEo());
  // Preserve SVG presentation attributes even when the host report styles chart labels.
  for(const t of svg.querySelectorAll('text')){
    t.style.fontFamily='"Segoe UI","Microsoft YaHei",sans-serif';
@@ -551,16 +587,17 @@ function base(){
 }
 let track,beads,dist,rings,duration;
 function scene(){
+ if(svg.dataset.peerEo!==String(peerEo()))base();
  const far=mode===2,same=mode===1,bySocket=standalone&&$('view').value==='socket';
  const other=bySocket&&!far?same:$('hccs').checked;
  $('hccs').parentElement.hidden=bySocket&&!far;
  const labels=standalone?(bySocket?sockets:origins):names;
  labels.forEach((name,i)=>buttons[i+1].textContent=name);
  const row=topology().findIndex(([a])=>a===left),receiver=topology()[row][1];
- const owner=far?left:receiver,mesh=same&&!standalone;
+ const owner=far?left:receiver,peer=same&&!standalone,mesh=peer&&!uboe,eoPeer=peerEo();
  const failed=updateNetwork(far,left,receiver);
  const linkName=uboe?'UBoE':'原生 UB';
- const port=mesh?focus8^3:focus8;
+ const port=peer?focus8^3:focus8;
  const srcX=x=>far?x:1920-x,slot=port<4?1:0,sourceSlot=other?1-slot:slot;
  const dy=row*450,cpu=srcX(76),sy=sourceSlot?151:315,y=slot?151:315,bus=slot?44:422;
  const [px,py]=coords[port],[tx,ty]=coords[focus8],dest=1920-tx;
@@ -572,20 +609,31 @@ function scene(){
  const oldPort=same?focus8^3:focus8,from=rank+(oldPort-focus8)-(far?8*(receiver-left):0);
  const origin=standalone?(far?'远端 Provider':'本机 Provider'):'rank '+from;
  const text=owner+' · '+origin+' · CPU '+sourceSlot+' DRAM → '+c+
-  (far?left+' · NPU '+port+' 端点 → '+(uboe?'bond'+port+' → UBoE 以太网 → bond'+focus8:'出框 UB')+' → ':mesh?'NPU '+port+' 端点 → 机内 Mesh → ':'')+
+  (far?left+' · NPU '+port+' 端点 → '+(uboe?'bond'+port+' → UBoE 以太网 → bond'+focus8:'出框 UB')+' → ':eoPeer?'NPU '+port+' 端点 → bond'+port+' → UBoE → bond'+focus8+' → ':mesh?'NPU '+port+' 端点 → 机内 Mesh → ':'')+
   receiver+' · NPU '+focus8+' HBM';
  $('path').textContent=labels[mode]+'　'+(far&&failed?'[假设已恢复] ':'')+text;
  const inProcess=['本地 H2D · MemcpyAsync','同机跨 rank · device_urma READ，按 Mesh 直连示意','跨机 device_urma READ，按同号卡的 UB 链路示意'];
  const localNote=bySocket?(other?'共享页在另一插槽，示意经 HCCS 到目标卡一侧。':'共享页在消费卡亲和插槽。'):(same?'原 rank '+from+' 的数据改由本机共享池提供，无需用 NPU '+oldPort+' 作为 peer。':'原来属于消费进程的数据也归本机共享池。');
  const tip=far?'Proxy 向远端 Provider 发起 device_urma READ，按可达且物理 ID 匹配的端点示意。':localNote+'Proxy 映射 HOST_SHM 后，可走 Local URMA 或 ACL H2D。';
  const eoTip=(standalone?'Proxy 读取远端 Provider 的共享池。':'消费端读取远端 worker 注册的主机内存。')+'两端显式选择 UBoE，按同号卡的 ETH 接口组示意。';
- $('explain').textContent=(far&&uboe?eoTip:standalone?tip:inProcess[mode]+'。')+(other?'HCCS 未实测。':bySocket&&!far?'插槽为假设。':'DRAM 插槽按 CPU 亲和关系示意。');
+ const peerTip='同机跨 rank 通过 UBoE 逻辑通道 READ。两端需成功建链，是否经过外部交换机未核实。';
+ $('explain').textContent=(eoPeer?peerTip:far&&uboe?eoTip:standalone?tip:inProcess[mode]+'。')+(other?'HCCS 未实测。':bySocket&&!far?'插槽为假设。':'DRAM 插槽按 CPU 亲和关系示意。');
+ const speed=$('speed');
+ speed.hidden=!(eoPeer||far&&uboe);
+ if(!speed.hidden){
+  const cap=ceiling(owner,port,receiver,focus8);
+  speed.innerHTML='<b>UBoE 单向理论上限　'+(cap?cap+' GB/s':'当前无链路')+'</b>　'+
+   owner+' 的 bond'+port+'（'+bondText(owner,port)+'）→ '+receiver+' 的 bond'+focus8+'（'+bondText(receiver,focus8)+'）。'+
+   (cap?'按较慢端的 bond 线速折算，单个 200 Gbps 成员口上限为 25 GB/s。':'每个 200 Gbps 成员口恢复后理论上限为 25 GB/s。')+
+   '未扣除协议开销，KV READ 未测。';
+ }
  const stats=!measured?'':'读取方为模型 rank <b>'+rank+'</b>，从 rank '+from+' 所属 DRAM 窗口读取 <b title="'+selected.toLocaleString('en-US')+' B">'+gb(selected)+'</b>。'+['本 rank','同机其他 rank','跨机'][mode]+' 合计 <b>'+gb(sum)+'</b>，占该读取方总量 '+gb(total)+' 的 <b>'+pct(sum)+'</b>。';
  const local=a+intra;
-  $('stat').innerHTML=far&&uboe?'<b>UBoE 路径推演</b>　'+(failed?'巡检时这对端点未完成 UBoE 互通，动画假设双方已配置可达。':'图中速率为独立的 URMA 写带宽测试，无法据此推算 KV 回载速度。')+'测试时的 MemCache 使用 UBC_CTP，未记录 UBoE 回载量。':
+ $('stat').innerHTML=eoPeer?'<b>同机 UBoE 推演</b>　同机两个 IP 端点的互通性未测。'+(measured?'原 UBC_CTP 记录中，rank '+rank+' 从 rank '+from+' 读回 '+gb(selected)+'，同机其他 rank 共 '+gb(intra)+'。':'此处只演示通道选择。'):
+  far&&uboe?'<b>UBoE 路径推演</b>　'+(failed?'巡检时这对端点未完成 UBoE 互通，动画假设双方已配置可达。':'图中速率为独立的 URMA 写带宽测试，无法据此推算 KV 回载速度。')+'测试时的 MemCache 使用 UBC_CTP，未记录 UBoE 回载量。':
   !measured?'此机组用于拓扑对照。原生 UB 探测覆盖同号卡，未引用其他机组的 KV 字节量。':!standalone?stats:'<b>按原放置推演</b>　rank '+rank+' 的 '+gb(total)+' 中，本机共享池可覆盖 <b>'+gb(local)+'（'+pct(local)+'）</b>，跨机仍有 <b>'+gb(total-local)+'（'+pct(total-local)+'）</b>。'+(bySocket&&!far?'缺少逐页 NUMA 记录，无法拆出同插槽和跨插槽各自的量。':'当前场景对应原分类的 '+gb(sum)+'。');
  const hop=other?'经 HCCS → ':'';
- $('a').querySelector('span').textContent=bySocket&&!far?'KV 位于本 rank 或同机其他 rank，会分别走本地 H2D 或 peer READ。':('rank '+from+' DRAM → '+hop+(far?'NPU '+focus8+' → '+linkName+' → ':same?'NPU '+oldPort+' → Mesh → ':'')+'NPU '+focus8+' HBM');
+ $('a').querySelector('span').textContent=bySocket&&!far?'KV 位于本 rank 或同机其他 rank，会分别走本地 H2D 或 peer READ。':('rank '+from+' DRAM → '+hop+(far?'NPU '+focus8+' → '+linkName+' → ':same?'NPU '+oldPort+' → '+(uboe?'UBoE':'Mesh')+' → ':'')+'NPU '+focus8+' HBM');
  $('b').querySelector('span').textContent=(far?'远端 Provider → '+hop+'NPU '+focus8+' → '+linkName+' → ':'本机 Provider → '+hop+'本地 H2D → ')+'NPU '+focus8+' HBM';
 
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===(auto?0:mode+1)));b.style.boxShadow=i===mode+1?'inset 0 -3px 0 #f49930':''});
@@ -599,8 +647,9 @@ function scene(){
   [x(edge),gap],[x(edge),portY],[x(765),portY]];
  const bridge=uboe?[[840,312],[845,319],[1075,319],[1080,312]]:[[840,154],[845,140],[1075,140],[1080,154]];
  const cross=[...exit(x=>x),...bridge,...exit(x=>1920-x).reverse(),[dest,ty]];
- const path=host+(far?' L'+cross.map(p=>p.join(' ')).join(' L'):mesh?' L'+dest+' '+ty:'');
- const route=far?uboe?'#b54c06':'#773dbc':mesh?'#008679':standalone?'#05796e':'#2261c9';
+ const localRoute=' V'+(slot?214:246)+' H1244 V154 H1155 V312 H1255 V'+(slot?239:221)+' H'+dest+' V'+ty;
+ const path=host+(far?' L'+cross.map(p=>p.join(' ')).join(' L'):eoPeer?localRoute:mesh?' L'+dest+' '+ty:'');
+ const route=eoPeer?orange:far?uboe?'#b54c06':'#773dbc':mesh?'#008679':standalone?'#05796e':'#2261c9';
  const cut=Array.from(svg.querySelectorAll(':scope > g:not(#kv-overlay) .tpbox')).filter(r=>r.closest('g[transform]')?.getAttribute('transform')==='translate(0 '+dy+')'&&Number(r.getAttribute('width'))<200).map(r=>'<rect x="'+r.getAttribute('x')+'" y="'+r.getAttribute('y')+'" width="'+r.getAttribute('width')+'" height="'+r.getAttribute('height')+'" rx="7" fill="black"/>').join('');
  const ring=(x,y,w,h,col)=>'<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+col+'" stroke-width="4" rx="11"/>';
  const chipTag=(x,y,t,col,w=84)=>'<rect x="'+(x-w/2)+'" y="'+(y-13)+'" rx="5" width="'+w+'" height="26" fill="'+col+'"/><text text-anchor="middle" style="fill:white;font:bold 16px Segoe UI,Microsoft YaHei,sans-serif" x="'+x+'" y="'+(y+6)+'">'+t+'</text>';
@@ -608,10 +657,11 @@ function scene(){
  const pool=standalone?'Provider DRAM':'rank '+from+' DRAM';
  let highlights=ring(cpu,sy,144,62,signal)+chipTag(cpu,sy+(sy===151?-48:48),pool,signal,142)+ring(dest,ty,124,76,'#098074')+chipTag(dest,ty+(slot?54:-54),'HBM','#087767');
  if(other)highlights+=ring(cpu,233,119,55,signal)+ring(cpu,y,144,62,signal);
- if(far||mesh)highlights+=ring(sx,py,124,76,route);
+ if(far||peer)highlights+=ring(sx,py,124,76,route);
+ if(eoPeer)highlights+=ring(1155,154,154,100,route)+ring(1155,312,154,100,route);
  if(far)highlights+=ring(765,portY,154,100,route)+ring(1155,portY,154,100,route);
  overlay.setAttribute('transform','translate(0 '+dy+')');
- overlay.innerHTML='<defs><mask id="kv-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="450"><rect width="1920" height="450" fill="white"/>'+cut+'</mask></defs><g mask="url(#kv-cut)"><path d="'+path+'" stroke="white" stroke-width="10" fill="none"/><path id="kv-track" stroke-dasharray="'+(far&&failed?'14 9':'none')+'" d="'+path+'" stroke="'+route+'" stroke-linejoin="round" stroke-width="5" fill="none"/><path d="'+host+'" fill="none" stroke="'+(standalone&&!far?'#05796e':'#2259af')+'" stroke-width="5"/><g id="kv-flux"></g></g>'+highlights;
+ overlay.innerHTML='<defs><mask id="kv-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="450"><rect width="1920" height="450" fill="white"/>'+cut+'</mask></defs><g mask="url(#kv-cut)"><path d="'+path+'" stroke="white" stroke-width="10" fill="none"/><path id="kv-track" stroke-dasharray="'+(eoPeer||far&&failed?'14 9':'none')+'" d="'+path+'" stroke="'+route+'" stroke-linejoin="round" stroke-width="5" fill="none"/><path d="'+host+'" fill="none" stroke="'+(standalone&&!far?'#05796e':'#2259af')+'" stroke-width="5"/><g id="kv-flux"></g></g>'+highlights;
  track=$('track');dist=track.getTotalLength();
  const n=Math.max(5,Math.ceil(dist/74));
  $('flux').innerHTML='<g><circle r="10" fill="white"/><circle r="8" fill="#ffac22" stroke="#933f05" stroke-width="2"/></g>'.repeat(n);
@@ -643,7 +693,7 @@ function run(){
 }
 function refresh(){base();scene();run()}
 netButtons.forEach((b,i)=>b.onclick=()=>{
- selectProtocol(Boolean(i));mode=2;auto=false;refresh();
+ selectProtocol(Boolean(i));if(mode!==1)mode=2;auto=false;refresh();
 });
 $('sample').onclick=()=>{
  setPair('127');if(focus8>4)focus8=0;mode=2;auto=false;playing=true;refresh();
@@ -679,7 +729,7 @@ $('base').onclick=pick;$('base').onkeydown=e=>{if(['Enter',' '].includes(e.key))
 $('export').onclick=()=>{
  const copy=svg.cloneNode(true);copy.setAttribute('width',1920);copy.setAttribute('height',958);
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
- const a=document.createElement('a');a.href=url;a.download='KV-'+root.dataset.deploy+'-'+(standalone?$('view').value+'-':'')+(mode===2?(uboe?'UBoE-':'UB-'):'')+$('pair').value+'-NPU'+focus8+'-case'+(mode+1)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+ const a=document.createElement('a');a.href=url;a.download='KV-'+root.dataset.deploy+'-'+(standalone?$('view').value+'-':'')+(mode===2||mode===1&&!standalone?(uboe?'UBoE-':'UB-'):'')+$('pair').value+'-NPU'+focus8+'-case'+(mode+1)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 };
 document.addEventListener('visibilitychange',run);
 refresh();
